@@ -599,6 +599,10 @@ public sealed class CinematicPlayer
     /// <summary>Op 0x16 (<c>985F:0BD0</c>): set the palette to <c>PAL</c> n.</summary>
     private void LoadPalette(int number)
     {
+        if (System.Environment.GetEnvironmentVariable("DARKSUN_TRACE_CINE") is not null)
+        {
+            Console.WriteLine($"{Seconds,7:F2}s  palette {number}");
+        }
         if (ReadPalette(number) is { } palette)
         {
             palette.CopyTo(_dac, 0);

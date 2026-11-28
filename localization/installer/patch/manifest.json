@@ -15,7 +15,7 @@
     },
     "CINE.GFF": {
       "sha256": "353162f7ca6ff390300243eb8efbc04f72302c7b0765a28b3b704627464a9c97",
-      "patched_sha256": "d6052cdc40a750dadd14627fab51dbfae0e88bb200e251ae24143d1ae27cc2ca",
+      "patched_sha256": "93dc608c8acfe9a06c8b580c1f6b0a26146b38f8cd501a07cad0054855fe1bc4",
       "patch": "CINE.GFF.sdf"
     },
     "SEGOBJEX.GFF": {

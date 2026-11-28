@@ -150,7 +150,7 @@ public static class Locale
     private static Dictionary<char, char> BuildGlyphToRu()
     {
         const string glyphs =
-            "AАaаBБbбCВcвDГdгEДeдFЕfеGЁgёHЖhжIЗiзJИjиKЙkкLКlкMЛmлNМnмOОoоPПpпQПqпRРrрSСsсTТtтUУuуVФvфWХwхXЦxцYЧyчZШzш%Щ}щ[Ъ~ъ]Ы@ы^Ь\"ь`Э+э{Ю#ю|Я/я";
+            "AАaаBБbбCВcвDГdгEДeдFЕfеGЁgёHЖhжIЗiзJИjиKЙkйLКlкMЛmлNМnмOНoнPОpоQПqпRРrрSСsсTТtтUУuуVФvфWХwхXЦxцYЧyчZШzш%Щ}щ[Ъ~ъ]Ы@ы^Ь\"ь`Э+э{Ю#ю|Я/я";
         var map = new Dictionary<char, char>();
         for (int i = 0; i + 1 < glyphs.Length; i += 2)
         {

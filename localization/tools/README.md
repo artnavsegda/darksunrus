@@ -30,6 +30,9 @@
   `ICON 2048–2051`.
 - `cine_intro.py`, `cine_order.py` — пергаментные заставки `CINE.GFF`
   (`BMA 8/9`).
+- `cine_title_draft.py` — черновой русский титульный экран интро
+  (замена `SHATTERED LANDS`/подзаголовка/`ALL RIGHTS RESERVED`); финальный
+  арт предполагается дорисовывать вручную.
 
 ## Worksheet
 

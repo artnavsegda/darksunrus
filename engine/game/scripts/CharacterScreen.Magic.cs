@@ -224,7 +224,9 @@ public partial class CharacterScreen
     }
 
     private string Tooltip(int number) =>
-        Session.SpellName(number) is { } name ? $"{name}\n{Session.SpellDescription(number)}" : $"Spell {number}";
+        Session.SpellName(number) is { } name
+            ? $"{Locale.Decode(name)}\n{Locale.Decode(Session.SpellDescription(number))}"
+            : $"Spell {number}";
 
     /// <summary>The spell levels the member can cast (a preserver-cleric has both kinds).</summary>
     private List<(SpellKind Kind, int Level)> SpellChoices(Character c) => [.. _magic.Levels(c)];

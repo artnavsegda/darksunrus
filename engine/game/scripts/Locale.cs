@@ -21,6 +21,8 @@ public static class Locale
 
     private static readonly Dictionary<char, char> RuToGlyph = BuildRuToGlyph();
 
+    private static readonly Dictionary<char, char> GlyphToRu = BuildGlyphToRu();
+
     private static readonly Dictionary<string, string> Strings = Load();
 
     /// <summary>The translated string for <paramref name="key"/>, encoded for the game font.</summary>
@@ -91,6 +93,21 @@ public static class Locale
     /// <summary>The plain translated text, for Godot's own widgets (tooltips) that do not use the game font.</summary>
     public static string Plain(string english) => Strings.TryGetValue(english, out string? text) ? text : english;
 
+    /// <summary>Turn a game-font glyph string (as SPIN and GPL text are stored) back into readable Cyrillic.</summary>
+    public static string Decode(string text)
+    {
+        if (Language != "ru")
+        {
+            return text;
+        }
+        var builder = new StringBuilder(text.Length);
+        foreach (char c in text)
+        {
+            builder.Append(GlyphToRu.TryGetValue(c, out char ru) ? ru : c);
+        }
+        return builder.ToString();
+    }
+
     /// <summary>Upper-case for the current language; Russian is already cased and must not be ASCII-uppercased.</summary>
     public static string Upper(string text) => Language == "ru" ? text : text.ToUpperInvariant();
 
@@ -128,6 +145,18 @@ public static class Locale
             }
         }
         return [];
+    }
+
+    private static Dictionary<char, char> BuildGlyphToRu()
+    {
+        const string glyphs =
+            "AАaаBБbбCВcвDГdгEДeдFЕfеGЁgёHЖhжIЗiзJИjиKЙkкLКlкMЛmлNМnмOОoоPПpпQПqпRРrрSСsсTТtтUУuуVФvфWХwхXЦxцYЧyчZШzш%Щ}щ[Ъ~ъ]Ы@ы^Ь\"ь`Э+э{Ю#ю|Я/я";
+        var map = new Dictionary<char, char>();
+        for (int i = 0; i + 1 < glyphs.Length; i += 2)
+        {
+            map[glyphs[i]] = glyphs[i + 1];
+        }
+        return map;
     }
 
     private static Dictionary<char, char> BuildRuToGlyph()

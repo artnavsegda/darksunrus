@@ -329,7 +329,7 @@ public partial class CharacterScreen : RetroScreen
         }
         for (int i = 0; i < 6; i++)
         {
-            Add(new Vector2(StatsLeft, StatsTop + Line * i), StatsValues - StatsLeft, AbilityNames[i]);
+            Add(new Vector2(StatsLeft, StatsTop + Line * i), StatsValues - StatsLeft, Locale.Tr(AbilityNames[i]));
             _abilities[i] = Add(new Vector2(StatsValues, StatsTop + Line * i), 24);
         }
         Add(new Vector2(StatsLeft, PsiTop), 30, Locale.Tr("PSI:"));

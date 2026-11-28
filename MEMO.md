@@ -52,6 +52,8 @@
   `translation_memory.tsv`, отчёты QA, `extra_strings.json`;
 - `poc/final/` — эталонные пропатченные `DSUN.EXE`, `GPLDATA.GFF`,
   `RESOURCE.GFF`, `CINE.GFF`, `SEGOBJEX.GFF`;
+- `poc/history/` — промежуточные `GPLDATA.final3/final4`,
+  `CINE.before_intro`, `RESOURCE.before_menu`, `DSUN.EXE.before_spelllabels`;
 - `SHA256SUMS`, `README.md`.
 
 Приватный репозиторий — источник истины для пересборки патча. Публичный
@@ -645,9 +647,8 @@ IRQ 7 конфликтует с LPT. Выставьте Sound Blaster Pro II, п
 - Пропатченные эталоны → `darksunprivate/poc/final/`.
 - Перевод и память → `darksunprivate/translation/`.
 - Готовый патч → `localization/patch/`.
-- Промежуточные `.bak` → `~/dosbox/DarkSunRU_poc/` (`GPLDATA.final3.bak`,
-  `GPLDATA.final4.bak`, `CINE.before_intro.bak`, `RESOURCE.before_menu.bak`,
-  `DSUN.EXE.before_spelllabels.bak`).
+- Промежуточные `.bak` → `darksunprivate/poc/history/` (и архивная копия
+  в `~/dosbox/DarkSunRU_poc/`).
 - Исходные zip → `~/Downloads/DarkSun_RU_translation/ship/dist/`.
 - Движок → `engine/`; старые сборки → `yuan-ti-ru-release/build/`.
 

@@ -200,7 +200,7 @@ public partial class GameMenu : RetroScreen
         On(_preferences, s, HarderButton, "GAME DIFFICULTY", () => Change(() => Settings.Difficulty++));
         On(_preferences, s, EasierButton, "GAME DIFFICULTY", () => Change(() => Settings.Difficulty--));
         On(_preferences, s, AnimationsToggle, "ANIMATIONS ON/OFF", () => Change(() => Settings.Animations = !Settings.Animations));
-        On(_preferences, s, AboutButton, "ABOUT", () => _preferencesStatus.Text = "SHATTERED LANDS (c) SSI 1993");
+        On(_preferences, s, AboutButton, "ABOUT", () => _preferencesStatus.Text = Locale.Tr("SHATTERED LANDS (c) SSI 1993"));
         On(_preferences, s, MenuButton, "GAME MENU", ShowMenu);
         On(_preferences, s, ReturnButton, "RETURN TO GAME", Close);
         foreach (int n in new[] { MusicToggle, SoundToggle, AnimationsToggle })

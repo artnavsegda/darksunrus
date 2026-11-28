@@ -690,10 +690,18 @@ public partial class RegionView : Node2D
             LoadSave = save => LoadSaved(save),
         };
         layer.AddChild(_saves);
-        _prompt = new Label { Visible = false, HorizontalAlignment = HorizontalAlignment.Center };
-        _prompt.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
-        _prompt.GrowHorizontal = Control.GrowDirection.Both;
+        _prompt = new Label
+        {
+            Visible = false,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
+        _prompt.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
+        _prompt.OffsetLeft = 8;
+        _prompt.OffsetRight = -8;
         _prompt.OffsetTop = 6;
+        _prompt.OffsetBottom = 54;
         _prompt.AddThemeFontSizeOverride("font_size", 10);
         _prompt.AddThemeColorOverride("font_outline_color", Colors.Black);
         _prompt.AddThemeConstantOverride("outline_size", 4);

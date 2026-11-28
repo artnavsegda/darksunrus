@@ -15,7 +15,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 W, H = 320, 200
 BOLD = "/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf"
-ITALIC = "/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf"
+LEGAL_FONT = "/System/Library/Fonts/Supplemental/PTMono.ttc"
+SANS = "/System/Library/Fonts/Supplemental/PTSans.ttc"
 
 TOP = "Официальный"
 PRODUCT = "КОМПЬЮТЕРНЫЙ ПРОДУКТ"
@@ -37,11 +38,11 @@ def main():
     draw.fontmode = "1"  # crisp pixels, like the original card
 
     # Black out the English text areas; the background is a flat black.
-    draw.rectangle((18, 34, 112, 54), fill=(0, 0, 0))
+    draw.rectangle((18, 32, 118, 58), fill=(0, 0, 0))
     draw.rectangle((80, 84, 250, 122), fill=(0, 0, 0))
     draw.rectangle((48, 138, 316, 190), fill=(0, 0, 0))
 
-    draw.text((24, 46), TOP, font=ImageFont.truetype(ITALIC, 8),
+    draw.text((24, 47), TOP, font=ImageFont.truetype(SANS, 10),
               fill=(190, 186, 176), anchor="ls")
     product_font = ImageFont.truetype(BOLD, 11)
     widths = [draw.textlength(ch, font=product_font) for ch in PRODUCT]
@@ -51,9 +52,9 @@ def main():
         draw.text((x, 112), ch, font=product_font, fill=(200, 198, 188), anchor="ls")
         x += w + 1
 
-    font = ImageFont.truetype(BOLD, 7)
+    font = ImageFont.truetype(LEGAL_FONT, 10)
     for i, line in enumerate(LEGAL):
-        draw.text((50, 146 + i * 8), line, font=font,
+        draw.text((50, 143 + i * 9), line, font=font,
                   fill=(198, 112, 48), anchor="ls")
 
     image.save(dst)

@@ -138,7 +138,7 @@ public sealed class PartyFrames
         set
         {
             _saved = null;
-            _status.Text = value;
+            _status.Text = Locale.Tr(value);
         }
     }
 

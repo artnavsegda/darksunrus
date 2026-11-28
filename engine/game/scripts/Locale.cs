@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 using System.Text.Json;
 using Godot;
@@ -30,8 +31,62 @@ public static class Locale
     /// An engine UI phrase translated by its English text; a phrase the table
     /// does not know (a character's name, say) is left exactly as it came.
     /// </summary>
-    public static string Tr(string english) =>
-        Strings.TryGetValue(english, out string? text) ? Encode(text) : english;
+    public static string Tr(string english)
+    {
+        if (Strings.TryGetValue(english, out string? text))
+        {
+            return Encode(text);
+        }
+        if (Language != "ru")
+        {
+            return english;
+        }
+
+        // Dynamic status lines the original builds from a name or a state word.
+        const string isLeader = " IS LEADER";
+        if (english.EndsWith(isLeader, StringComparison.Ordinal))
+        {
+            return english[..^isLeader.Length] + " — " + Encode("ЛИДЕР");
+        }
+        const string make = "MAKE ";
+        const string leader = " LEADER";
+        if (english.StartsWith(make, StringComparison.Ordinal) && english.EndsWith(leader, StringComparison.Ordinal))
+        {
+            return Encode("СДЕЛАТЬ ") + english[make.Length..^leader.Length] + Encode(" ЛИДЕРОМ");
+        }
+        const string computer = "COMPUTER CONTROL IS ";
+        if (english.StartsWith(computer, StringComparison.Ordinal))
+        {
+            string state = english[computer.Length..];
+            string word = state switch
+            {
+                "ON" => "ВКЛ",
+                "OFF" => "ВЫКЛ",
+                "LOCKED" => "ЗАБЛОКИРОВАНО",
+                _ => state,
+            };
+            return Encode("УПРАВЛЕНИЕ ") + (word == state ? state : Encode(word));
+        }
+        foreach ((string prefix, string russian) in new[]
+        {
+            ("HIT POINTS: ", "ЖИЗНИ: "),
+            ("PSIONIC POINTS: ", "ПСИ: "),
+            ("CURRENT STATUS: ", "СОСТОЯНИЕ: "),
+        })
+        {
+            if (english.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                return Encode(russian) + english[prefix.Length..];
+            }
+        }
+        const string onDisk = " IS ON DISK";
+        if (english.EndsWith(onDisk, StringComparison.Ordinal))
+        {
+            return english[..^onDisk.Length] + Encode(" НА ДИСКЕ");
+        }
+
+        return english;
+    }
 
     /// <summary>Upper-case for the current language; Russian is already cased and must not be ASCII-uppercased.</summary>
     public static string Upper(string text) => Language == "ru" ? text : text.ToUpperInvariant();

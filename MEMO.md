@@ -89,7 +89,7 @@
 - Установщик CLI/GUI, ярлыки DOSBox/yuan-ti, очистка quarantine на macOS.
 - Три zip-архива установщика: macOS 128 МБ, Windows 74 МБ, Linux 64 МБ.
 - DOS-патчер `RUPATCH.COM`, проверен в DOSBox-X.
-- yuan-ti: русский `Locale`, `strings/ru.json`, портативный `GAME/`,
+- yuan-ti: модули локализации `localizations/<lang>/`, портативный `GAME/`,
   экспорт под macOS/Windows/Linux.
 
 ### В работе / не закрыто
@@ -469,17 +469,24 @@ Godot **4.7.2 .NET**, **.NET 10**.
 
 Что изменено:
 
-- `engine/game/scripts/Locale.cs` — статический класс:
-  - язык из `DARKSUN_LANG`, по умолчанию `ru`, fallback `en`;
-  - `Get(key)` / `Tr(english)` / `Upper(text)`;
-  - русский кодируется в глифы `FONT 100` тем же алфавитом, что GPL/EXE.
-- `engine/game/strings/ru.json` — русский UI; `en.json` — полный английский
-  fallback (все ключи).
-- Локализация универсальная: `DARKSUN_LANG=<lang>` выбирает
-  `strings/<lang>.json`; латинские языки не требуют кодека, для шрифтов с
-  переназначенными глифами можно положить `strings/<lang>.codec.json`
-  (`encode`/`decode`). Русский кодек встроен. Игровые GFF/EXE-переводы
-  остаются модом, а не частью движка.
+- `engine/game/scripts/Locale.cs` + `Localizations.cs` — модули языка:
+  - язык из `DARKSUN_LANG`, сохранённого `[ui] language` или модуля с
+    `"default": true` (в этой сборке — `ru`); fallback `en` по каждому ключу;
+  - `Get(key)` / `Tr(english)` / `TrFormat` / `Plain` / `Format` / `Decode` /
+    `Upper(text)`;
+  - кодек — данные: `localizations/<lang>/codec.json` с `encode`/`decode`
+    (русский — глифы `FONT 100`, немецкий — умлауты). Латинские языки кодека
+    не требуют.
+- `engine/game/localizations/<lang>/` — `locale.json` (id, name, codec,
+  default) и `strings.json`. Сейчас: `en` (полный fallback), `ru`, `de`.
+  Добавить язык = папка, а не правка движка.
+- `engine/tools/localize.py` — создать язык из `en`, список непереведённых
+  ключей, батчи для перевода, слияние ответов, проверка ключей и
+  плейсхолдеров.
+- Игровые GFF/EXE-переводы остаются модом, а не частью движка.
+- Апстрим-ветка `localization-modules` от `f61c5bd` (только generic-слой и
+  `en`, без переводов) отправлена как PR #165:
+  https://github.com/CalvinRodo/yuan-ti/pull/165
 - UI-экраны используют `Locale.Tr(...)`: меню, настройки, сохранения,
   персонаж, инвентарь, диалоги, боевой лог, mods.
 - `engine/game/party/premade.json` — имена premade-отряда в глифовой
@@ -504,7 +511,7 @@ make engine-export
 - Windows: `DarkSunEngine.exe` + `.pck` + `data_DarkSunEngine_windows_x86_64/`;
 - Linux: `DarkSunEngine.x86_64` + `.pck` + `data_DarkSunEngine_linuxbsd_x86_64/`.
 
-`export_presets.cfg` включает `*.json`, поэтому `strings/ru.json` попадает
+`export_presets.cfg` включает `*.json`, поэтому `localizations/*/strings.json` попадают
 в `.pck`. Если добавляете новые JSON, проверьте `include_filter`.
 
 ## 13. Тестирование

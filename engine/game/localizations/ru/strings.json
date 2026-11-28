@@ -278,5 +278,7 @@
   "bar_psp": "ПСИ: {0}-{1}",
   "bar_status": "СОСТОЯНИЕ: {0}",
   "on_disk": "{0} НА ДИСКЕ",
-  "now_class": "{0} ТЕПЕРЬ {1}"
+  "now_class": "{0} ТЕПЕРЬ {1}",
+  "Language": "Язык",
+  "The engine's own text; a new language shows after a restart": "Текст самого движка; новый язык — после перезапуска"
 }

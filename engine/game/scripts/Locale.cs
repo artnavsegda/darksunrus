@@ -7,18 +7,19 @@ using Godot;
 namespace DarkSun.Engine;
 
 /// <summary>
-/// The engine's own UI strings (the parts the original EXE supplied), in the
-/// language chosen by <c>DARKSUN_LANG</c>. English is the fallback.
+/// The engine's own UI strings (the parts the original EXE supplied). A
+/// language is a module under <c>res://localizations/</c> (see
+/// <see cref="Localizations"/>); <c>DARKSUN_LANG</c> overrides the saved
+/// choice, and English fills any key the chosen module leaves out.
 ///
-/// A language may provide a <c>res://strings/&lt;lang&gt;.codec.json</c> with
-/// <c>encode</c> and <c>decode</c> character maps when the game font uses
-/// repurposed glyph codes (as the Russian FONT 100 does). Latin-script
-/// languages need no codec: their text is drawn unchanged.
+/// A module may provide a <c>codec.json</c> with <c>encode</c> and
+/// <c>decode</c> character maps when the game font uses repurposed glyph
+/// codes (as the Russian FONT 100 does). Latin-script languages need no
+/// codec: their text is drawn unchanged.
 /// </summary>
 public static class Locale
 {
-    public static readonly string Language =
-        (System.Environment.GetEnvironmentVariable("DARKSUN_LANG") ?? "ru").ToLowerInvariant();
+    public static readonly string Language = ResolveLanguage();
 
     private static readonly IFontCodec Codec = CreateCodec(Language);
 
@@ -85,9 +86,37 @@ public static class Locale
     /// <summary>Upper-case for the current language; encoded game-font text must not be ASCII-uppercased.</summary>
     public static string Upper(string text) => Codec.IsIdentity ? text.ToUpperInvariant() : text;
 
+    /// <summary><c>DARKSUN_LANG</c>, then the saved choice, then the module marked default.</summary>
+    private static string ResolveLanguage()
+    {
+        string? asked = System.Environment.GetEnvironmentVariable("DARKSUN_LANG");
+        if (!string.IsNullOrWhiteSpace(asked) && Localizations.Has(asked))
+        {
+            return asked.ToLowerInvariant();
+        }
+        try
+        {
+            string saved = Settings.Language;
+            if (!string.IsNullOrWhiteSpace(saved) && Localizations.Has(saved))
+            {
+                return saved.ToLowerInvariant();
+            }
+        }
+        catch (Exception)
+        {
+            // No settings yet (a headless tool, a first run): the module default is fine.
+        }
+        return Localizations.DefaultId;
+    }
+
     private static IFontCodec CreateCodec(string language)
     {
-        string path = $"res://strings/{language}.codec.json";
+        string kind = Localizations.Get(language)?.Codec ?? "auto";
+        if (kind == "identity")
+        {
+            return new IdentityCodec();
+        }
+        string path = kind is "auto" or "" ? $"res://localizations/{language}/codec.json" : $"res://localizations/{language}/{kind}";
         if (Godot.FileAccess.FileExists(path))
         {
             try
@@ -104,29 +133,45 @@ public static class Locale
                 GD.PushWarning($"Locale codec {path}: {e.Message}");
             }
         }
-        return language == "ru" ? new RussianCodec() : new IdentityCodec();
+        return new IdentityCodec();
     }
 
+    /// <summary>English first, then the chosen language over it, so a partial module is usable.</summary>
     private static Dictionary<string, string> Load()
     {
-        foreach (string language in new[] { Language, "en" })
+        var strings = new Dictionary<string, string>();
+        if (Language != "en")
         {
-            string path = $"res://strings/{language}.json";
-            if (!Godot.FileAccess.FileExists(path))
+            Merge(strings, "en");
+        }
+        Merge(strings, Language);
+        return strings;
+    }
+
+    private static void Merge(Dictionary<string, string> into, string language)
+    {
+        string path = $"res://localizations/{language}/strings.json";
+        if (!Godot.FileAccess.FileExists(path))
+        {
+            return;
+        }
+        try
+        {
+            using var file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
+            Dictionary<string, string>? table = JsonSerializer.Deserialize<Dictionary<string, string>>(file.GetAsText());
+            if (table is null)
             {
-                continue;
+                return;
             }
-            try
+            foreach ((string key, string text) in table)
             {
-                using var file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
-                return JsonSerializer.Deserialize<Dictionary<string, string>>(file.GetAsText()) ?? [];
-            }
-            catch (Exception e)
-            {
-                GD.PushWarning($"Locale {path}: {e.Message}");
+                into[key] = text;
             }
         }
-        return [];
+        catch (Exception e)
+        {
+            GD.PushWarning($"Locale {path}: {e.Message}");
+        }
     }
 
     private sealed class CodecFile
@@ -184,59 +229,6 @@ public static class Locale
                 builder.Append(map.TryGetValue(c, out char mapped) ? mapped : c);
             }
             return builder.ToString();
-        }
-    }
-
-    /// <summary>The built-in 7-bit table of the Russian FONT 100.</summary>
-    private sealed class RussianCodec : IFontCodec
-    {
-        private static readonly Dictionary<char, char> RuToGlyph = BuildRuToGlyph();
-        private static readonly Dictionary<char, char> GlyphToRu = BuildGlyphToRu();
-
-        public bool IsIdentity => false;
-
-        public string Encode(string text)
-        {
-            var builder = new StringBuilder(text.Length);
-            foreach (char c in text)
-            {
-                builder.Append(RuToGlyph.TryGetValue(c, out char glyph) ? glyph : c);
-            }
-            return builder.ToString();
-        }
-
-        public string Decode(string text)
-        {
-            var builder = new StringBuilder(text.Length);
-            foreach (char c in text)
-            {
-                builder.Append(GlyphToRu.TryGetValue(c, out char ru) ? ru : c);
-            }
-            return builder.ToString();
-        }
-
-        private static Dictionary<char, char> BuildGlyphToRu()
-        {
-            const string glyphs =
-                "AАaаBБbбCВcвDГdгEДeдFЕfеGЁgёHЖhжIЗiзJИjиKЙkйLКlкMЛmлNМnмOНoнPОpоQПqпRРrрSСsсTТtтUУuуVФvфWХwхXЦxцYЧyчZШzш%Щ}щ[Ъ~ъ]Ы@ы^Ь\"ь`Э+э{Ю#ю|Я/я";
-            var map = new Dictionary<char, char>();
-            for (int i = 0; i + 1 < glyphs.Length; i += 2)
-            {
-                map[glyphs[i]] = glyphs[i + 1];
-            }
-            return map;
-        }
-
-        private static Dictionary<char, char> BuildRuToGlyph()
-        {
-            const string glyphs =
-                "AАaаBБbбCВcвDГdгEДeдFЕfеGЁgёHЖhжIЗiзJИjиKЙkйLКlкMЛmлNМnмOНoнPОpоQПqпRРrрSСsсTТtтUУuуVФvфWХwхXЦxцYЧyчZШzш%Щ}щ[Ъ~ъ]Ы@ы^Ь\"ь`Э+э{Ю#ю|Я/я";
-            var map = new Dictionary<char, char>();
-            for (int i = 0; i + 1 < glyphs.Length; i += 2)
-            {
-                map[glyphs[i + 1]] = glyphs[i];
-            }
-            return map;
         }
     }
 }

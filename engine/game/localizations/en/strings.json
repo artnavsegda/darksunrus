@@ -244,7 +244,7 @@
   "LOOK CURSOR: the game waits; a click shows what can be done (Esc: back to moving)": "LOOK CURSOR: the game waits; a click shows what can be done (Esc: back to moving)",
   "ATTACK CURSOR: the game waits; a click attacks (Esc: back to moving)": "ATTACK CURSOR: the game waits; a click attacks (Esc: back to moving)",
   "Holding {0}: click a character or open the inventory to take it, the ground to put it down (Esc: back where it was)": "Holding {0}: click a character or open the inventory to take it, the ground to put it down (Esc: back where it was)",
-  "Use {0} with\u2026 (click an object; right-click: other pointers; Esc puts it away)": "Use {0} with\u2026 (click an object; right-click: other pointers; Esc puts it away)",
+  "Use {0} with… (click an object; right-click: other pointers; Esc puts it away)": "Use {0} with… (click an object; right-click: other pointers; Esc puts it away)",
   "AC BONUS:": "AC BONUS:",
   "CLERICAL SPHERE": "CLERICAL SPHERE",
   "PSI DISCIPLINES": "PSI DISCIPLINES",
@@ -278,5 +278,7 @@
   "bar_psp": "PSIONIC POINTS: {0}-{1}",
   "bar_status": "CURRENT STATUS: {0}",
   "on_disk": "{0} IS ON DISK",
-  "now_class": "{0} IS NOW A {1}"
+  "now_class": "{0} IS NOW A {1}",
+  "Language": "Language",
+  "The engine's own text; a new language shows after a restart": "The engine's own text; a new language shows after a restart"
 }

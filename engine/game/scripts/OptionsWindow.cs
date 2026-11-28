@@ -190,6 +190,9 @@ public partial class OptionsWindow : RetroScreen
         string[] rings = ["NONE", "CHOSEN", "ALL"], effects = ["ORIGINAL", "UPDATED", "MODERN"], lightings = ["OFF", "PIXEL", "SMOOTH"];
         return
         [
+            new("Language", () => Localizations.NameOf(string.IsNullOrEmpty(Settings.Language) ? Locale.Language : Settings.Language),
+                step => { Settings.Language = Localizations.Next(string.IsNullOrEmpty(Settings.Language) ? Locale.Language : Settings.Language, step); Settings.Save(); },
+                "The engine's own text; a new language shows after a restart"),
             Volume("Music volume", () => Settings.MusicVolume, v => Settings.MusicVolume = v, "Click: louder; right-click: softer"),
             new("Music device", () => DeviceNames[Array.IndexOf(Settings.MusicDevices, Settings.MusicDevice)],
                 step => { Settings.MusicDevice = Settings.MusicDevices[(Array.IndexOf(Settings.MusicDevices, Settings.MusicDevice) + step + DeviceNames.Length) % DeviceNames.Length]; Settings.Apply(); },

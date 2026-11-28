@@ -1,0 +1,6 @@
+{
+  "id": "ru",
+  "name": "Русский",
+  "codec": "codec.json",
+  "default": true
+}

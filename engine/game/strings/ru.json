@@ -268,5 +268,15 @@
   "MAXIMUM CHARACTERS: 4": "МАКСИМУМ ПЕРСОНАЖЕЙ: 4",
   "THE PRE-MADE PARTY JOINS": "ГОТОВЫЙ ОТРЯД ПРИСОЕДИНЯЕТСЯ",
   "NO ROOM": "НЕТ МЕСТА",
-  "Save the options and close (O or Esc)": "Сохранить настройки и закрыть (O или Esc)"
+  "Save the options and close (O or Esc)": "Сохранить настройки и закрыть (O или Esc)",
+  "leader_line": "{0} — ЛИДЕР",
+  "make_leader": "СДЕЛАТЬ {0} ЛИДЕРОМ",
+  "computer_on": "УПРАВЛЕНИЕ ВКЛ",
+  "computer_off": "УПРАВЛЕНИЕ ВЫКЛ",
+  "computer_locked": "УПРАВЛЕНИЕ ЗАБЛОКИРОВАНО",
+  "bar_hp": "ЖИЗНИ: {0}-{1}",
+  "bar_psp": "ПСИ: {0}-{1}",
+  "bar_status": "СОСТОЯНИЕ: {0}",
+  "on_disk": "{0} НА ДИСКЕ",
+  "now_class": "{0} ТЕПЕРЬ {1}"
 }

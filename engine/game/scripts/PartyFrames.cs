@@ -108,11 +108,12 @@ public sealed class PartyFrames
         {
             int slot = i;
             Hoverable(FirstBox + i, () => _member(slot) is { } m ? m.Name.ToUpperInvariant() : "PRESS RIGHT MOUSE BUTTON");
-            Hoverable(FirstLeader + i, () => _member(slot) is not { } m ? "INACTIVE CHARACTER"
-                : _leader() == slot ? $"{m.Name.ToUpperInvariant()} IS LEADER" : $"MAKE {m.Name.ToUpperInvariant()} LEADER");
+            Hoverable(FirstLeader + i, () => _member(slot) is not { } m ? Locale.Tr("INACTIVE CHARACTER")
+                : _leader() == slot ? Locale.TrFormat("leader_line", m.Name.ToUpperInvariant())
+                : Locale.TrFormat("make_leader", m.Name.ToUpperInvariant()));
             Hoverable(FirstComputer + i, () => _member(slot) is { } m
-                ? $"COMPUTER CONTROL IS {(m.Locked ? "LOCKED" : m.ComputerControl ? "ON" : "OFF")}"
-                : "INACTIVE CHARACTER");
+                ? Locale.Tr(m.Locked ? "computer_locked" : m.ComputerControl ? "computer_on" : "computer_off")
+                : Locale.Tr("INACTIVE CHARACTER"));
         }
     }
 
@@ -157,11 +158,11 @@ public sealed class PartyFrames
         }
     }
 
-    private string BarText(int bar, int slot) => _member(slot) is not { } m ? "INACTIVE CHARACTER" : bar switch
+    private string BarText(int bar, int slot) => _member(slot) is not { } m ? Locale.Tr("INACTIVE CHARACTER") : bar switch
     {
-        0 => $"{BarNames[0].Split(':')[0]}: {m.Hp}-{m.MaxHp}",
-        1 => $"{BarNames[1].Split(':')[0]}: {m.Psp}-{m.MaxPsp}",
-        _ => $"{BarNames[2]}: {StatusName(m.Status, m.Effect).ToUpperInvariant()}",
+        0 => Locale.TrFormat("bar_hp", m.Hp.ToString(), m.MaxHp.ToString()),
+        1 => Locale.TrFormat("bar_psp", m.Psp.ToString(), m.MaxPsp.ToString()),
+        _ => Locale.TrFormat("bar_status", StatusName(m.Status, m.Effect)),
     };
 
     /// <summary>

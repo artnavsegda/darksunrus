@@ -1187,16 +1187,16 @@ public partial class CharacterScreen : RetroScreen
         }
         SetLeader?.Invoke(slot);
         Refresh();
-        Say($"{MemberName(slot).ToUpperInvariant()} IS LEADER");
+        Say(Locale.TrFormat("leader_line", MemberName(slot).ToUpperInvariant()));
     }
 
     private void ComputerPressed(int slot)
     {
-        string message = "COMPUTER CONTROL IS LOCKED";
+        string message = Locale.Tr("computer_locked");
         if (CharacterOf(slot) is { } c)
         {
             c.ComputerControl = !c.ComputerControl;
-            message = $"COMPUTER CONTROL IS {(c.ComputerControl ? "ON" : "OFF")}";
+            message = Locale.Tr(c.ComputerControl ? "computer_on" : "computer_off");
         }
         Refresh();
         Say(message);

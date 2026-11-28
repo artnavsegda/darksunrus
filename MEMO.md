@@ -473,8 +473,13 @@ Godot **4.7.2 .NET**, **.NET 10**.
   - язык из `DARKSUN_LANG`, по умолчанию `ru`, fallback `en`;
   - `Get(key)` / `Tr(english)` / `Upper(text)`;
   - русский кодируется в глифы `FONT 100` тем же алфавитом, что GPL/EXE.
-- `engine/game/strings/ru.json` — ~244 ключа UI; `en.json` — минимальный
-  fallback.
+- `engine/game/strings/ru.json` — русский UI; `en.json` — полный английский
+  fallback (все ключи).
+- Локализация универсальная: `DARKSUN_LANG=<lang>` выбирает
+  `strings/<lang>.json`; латинские языки не требуют кодека, для шрифтов с
+  переназначенными глифами можно положить `strings/<lang>.codec.json`
+  (`encode`/`decode`). Русский кодек встроен. Игровые GFF/EXE-переводы
+  остаются модом, а не частью движка.
 - UI-экраны используют `Locale.Tr(...)`: меню, настройки, сохранения,
   персонаж, инвентарь, диалоги, боевой лог, mods.
 - `engine/game/party/premade.json` — имена premade-отряда в глифовой

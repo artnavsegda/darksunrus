@@ -34,6 +34,7 @@ def main():
     if image.size != (W, H):
         image = image.resize((W, H), Image.Resampling.NEAREST)
     draw = ImageDraw.Draw(image)
+    draw.fontmode = "1"  # crisp pixels, like the original card
 
     # Black out the English text areas; the background is a flat black.
     draw.rectangle((18, 34, 112, 54), fill=(0, 0, 0))
@@ -42,8 +43,13 @@ def main():
 
     draw.text((24, 46), TOP, font=ImageFont.truetype(ITALIC, 8),
               fill=(190, 186, 176), anchor="ls")
-    draw.text((160, 112), PRODUCT, font=ImageFont.truetype(BOLD, 11),
-              fill=(200, 198, 188), anchor="ms")
+    product_font = ImageFont.truetype(BOLD, 11)
+    widths = [draw.textlength(ch, font=product_font) for ch in PRODUCT]
+    total = sum(widths) + len(PRODUCT) - 1
+    x = (W - total) / 2
+    for ch, w in zip(PRODUCT, widths):
+        draw.text((x, 112), ch, font=product_font, fill=(200, 198, 188), anchor="ls")
+        x += w + 1
 
     font = ImageFont.truetype(BOLD, 7)
     for i, line in enumerate(LEGAL):

@@ -1158,13 +1158,22 @@ public partial class RegionView : Node2D
     private void SetCursor(GameMenu.Cursor cursor)
     {
         _cursor = cursor; // the pointer follows (UpdatePointer)
-        Notice(cursor switch
+        string message = cursor switch
         {
-            GameMenu.Cursor.Look => "LOOK CURSOR: the game waits; a click shows what can be done (Esc: back to moving)",
-            GameMenu.Cursor.Attack => "ATTACK CURSOR: the game waits; a click attacks (Esc: back to moving)",
-            GameMenu.Cursor.Item => _useWith is { } held ? $"USE {Called(held).ToUpperInvariant()} WITH: click what to use it on" : "MOVE CURSOR",
-            _ => "MOVE CURSOR",
-        });
+            GameMenu.Cursor.Look => Locale.Tr("LOOK CURSOR: the game waits; a click shows what can be done (Esc: back to moving)"),
+            GameMenu.Cursor.Attack => Locale.Tr("ATTACK CURSOR: the game waits; a click attacks (Esc: back to moving)"),
+            // A held item already has the longer prompt at the top; don't cover it.
+            GameMenu.Cursor.Item when _useWith is not null => "",
+            _ => Locale.Tr("MOVE CURSOR"),
+        };
+        if (message.Length > 0)
+        {
+            Notice(message);
+        }
+        else
+        {
+            _notice.Visible = false;
+        }
     }
 
     /// <summary>

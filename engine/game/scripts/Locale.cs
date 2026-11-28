@@ -88,6 +88,9 @@ public static class Locale
         return english;
     }
 
+    /// <summary>The plain translated text, for Godot's own widgets (tooltips) that do not use the game font.</summary>
+    public static string Plain(string english) => Strings.TryGetValue(english, out string? text) ? text : english;
+
     /// <summary>Upper-case for the current language; Russian is already cased and must not be ASCII-uppercased.</summary>
     public static string Upper(string text) => Language == "ru" ? text : text.ToUpperInvariant();
 

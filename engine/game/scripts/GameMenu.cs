@@ -136,7 +136,7 @@ public partial class GameMenu : RetroScreen
         {
             return;
         }
-        b.TooltipText = Locale.Tr(name);
+        b.TooltipText = Locale.Plain(name);
         b.MouseEntered += () => status.Text = Locale.Tr(name);
         b.MouseExited += () => status.Text = "";
         b.Pressed += pressed;

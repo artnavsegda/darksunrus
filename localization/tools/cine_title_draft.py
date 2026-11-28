@@ -21,8 +21,7 @@ SERIF_BOLD = "/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf"
 SERIF_ITALIC = "/System/Library/Fonts/Supplemental/Times New Roman Italic.ttf"
 
 LOGO = "ТЁМНОЕ СОЛНЦЕ"
-WORLD = "МИР"
-TITLE = "РАЗРУШЕННЫЕ ЗЕМЛИ"
+TITLE = "РАСКОЛОТЫЕ ЗЕМЛИ"
 SUBTITLE = "Ролевая эпопея в жанре фэнтези, том I"
 RIGHTS = "ВСЕ ПРАВА ЗАЩИЩЕНЫ"
 
@@ -64,16 +63,6 @@ def draw_centred(draw, text, font, baseline, fill, stroke, stroke_width=1):
               stroke_width=stroke_width, stroke_fill=stroke, anchor="ls")
 
 
-def draw_spaced(draw, text, font, baseline, fill, stroke, spacing=2):
-    widths = [draw.textlength(ch, font=font) for ch in text]
-    total = sum(widths) + spacing * (len(text) - 1)
-    x = (W - total) / 2
-    for ch, w in zip(text, widths):
-        draw.text((x, baseline), ch, font=font, fill=fill,
-                  stroke_width=1, stroke_fill=stroke, anchor="ls")
-        x += w + spacing
-
-
 def main():
     src, dst = Path(sys.argv[1]), Path(sys.argv[2])
     image = Image.open(src).convert("RGB")
@@ -88,7 +77,6 @@ def main():
     shadow = (48, 34, 20)
 
     draw_centred(draw, LOGO, ImageFont.truetype(SERIF_BOLD, 26), 84, gold, shadow, 1)
-    draw_spaced(draw, WORLD, ImageFont.truetype(SERIF_BOLD, 8), 99, warm, shadow, spacing=3)
     draw_centred(draw, TITLE, ImageFont.truetype(SERIF_BOLD, 23), 134, gold, shadow, 1)
     draw_centred(draw, SUBTITLE, ImageFont.truetype(SERIF_ITALIC, 13), 157, warm, shadow, 1)
     draw_centred(draw, RIGHTS, ImageFont.truetype(SERIF_BOLD, 9), 195, (210, 198, 170), shadow, 1)

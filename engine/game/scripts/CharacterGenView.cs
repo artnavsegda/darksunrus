@@ -277,8 +277,8 @@ public partial class CharacterGenView : RetroScreen
         _levels.Text = d.Levels;
         _experience.Text = $"EXP:{d.Experience}" + (d.NextLevel is int next ? $" ({next})" : "");
         _fighting.Text = $"AC:{d.ArmorClass,3} DAM: {d.Damage}";
-        _hp.Text = $"{d.Hp,3}/{d.MaxHp}";
-        _psp.Text = $"{d.Psp,3}/{d.MaxPsp}";
+        _hp.Text = $"{d.Hp,3}-{d.MaxHp}";
+        _psp.Text = $"{d.Psp,3}-{d.MaxPsp}";
         BuildPowers();
         _status.Text = _c.Adventured ? "Only the name can change now: this character has adventured." : "";
     }

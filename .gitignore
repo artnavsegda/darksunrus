@@ -11,3 +11,13 @@ libgff/
 precomputed/
 out/
 build/
+
+# Godot 4.4+ regenerates these on import.
+*.uid
+
+# Copyrighted working data: extracted English game text, translation memory,
+# per-slice worksheets. Keep it in a private repository, never publish it.
+localization/private/
+
+# Local installer/package builds.
+localization/dist/

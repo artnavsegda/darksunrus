@@ -623,7 +623,7 @@ public partial class RegionView
         }
         int steps = c.MovementPoints / Math.Max(1, battle.Rules.StepCost);
         // Short, to fit the plaque over the quick-use bar (the log's header and the ring say whose turn it is).
-        _combatPanel.Turn = $"HP {c.Vitals.Hp}/{c.Vitals.MaxHp} · {((c.Flags & TurnFlags.MayMove) != 0 ? steps : 0)} moves"
+        _combatPanel.Turn = $"HP {c.Vitals.Hp}-{c.Vitals.MaxHp}; {((c.Flags & TurnFlags.MayMove) != 0 ? steps : 0)} moves"
             + ((c.Flags & TurnFlags.MayAttack) != 0 ? " · attack" : "") + (c.Psp > 0 ? $" · PSP {c.Psp}" : "");
         _combatPanel.Tip = TipFor(c, MouseCell());
     }
@@ -653,7 +653,7 @@ public partial class RegionView
         {
             return ""; // a move: the pointer says so
         }
-        string who = $"{Who(there)} {there.Vitals.Hp}/{there.Vitals.MaxHp}";
+        string who = $"{Who(there)} {there.Vitals.Hp}-{there.Vitals.MaxHp}";
         if (!c.IsEnemyOf(there))
         {
             return who;
@@ -801,7 +801,7 @@ public partial class RegionView
         {
             if (battle.At(cell) is { } seen && battle.InSight(c.Cell, cell))
             {
-                Log($"{Who(seen)}: {seen.Vitals.Hp}/{seen.Vitals.MaxHp} hit points{(c.IsEnemyOf(seen) ? ", an enemy" : "")}", LogKind.Detail);
+                Log($"{Who(seen)}: {seen.Vitals.Hp}-{seen.Vitals.MaxHp} hit points{(c.IsEnemyOf(seen) ? ", an enemy" : "")}", LogKind.Detail);
             }
             return;
         }
@@ -1346,8 +1346,9 @@ public partial class RegionView
         {
             _Process(1.0 / ScmdAnimator.TicksPerSecond);
             string text = string.Concat(Session.ScriptHost.Dialogue.Text.Select(t => t.Text));
-            called |= text.Contains("Gladiators: Step forward");
-            announced |= text.Contains("Citizens of Draj!");
+            // The Russian font encodes Cyrillic as Latin glyph codes ("Dmaejatpr@" is "Гладиаторы").
+            called |= text.Contains("Gladiators: Step forward") || text.Contains("Dmaejatpr@");
+            announced |= text.Contains("Citizens of Draj!") || text.Contains("Draheaof Era/!");
             if (Session.ScriptHost.Dialogue.Prompt is GplContinuePrompt)
             {
                 ReportScript("read announcement", Session.Scripts.Resume());

@@ -98,6 +98,10 @@ public partial class UiWindowView : Control
             {
                 continue;
             }
+            if (tag == "BUTN" && System.Environment.GetEnvironmentVariable("DARKSUN_DEBUG_WIND") is not null)
+            {
+                GD.Print($"WIND {window.Number} BUTN {item.Number} text='{c.Text}' icon={c.Icon} size={c.Width}x{c.Height}");
+            }
             Control made = tag switch
             {
                 "BUTN" => view.Button(c, Art),
@@ -153,7 +157,7 @@ public partial class UiWindowView : Control
             var text = new Label
             {
                 Name = "Text",
-                Text = c.Text,
+                Text = Locale.Tr(c.Text),
                 Size = new Vector2(c.Width, c.Height),
                 HorizontalAlignment = c.Align.TextX switch
                 {
@@ -207,7 +211,7 @@ public partial class UiWindowView : Control
             button.AddChild(label);
             label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         }
-        label.Text = text;
+        label.Text = Locale.Tr(text);
     }
 
     // -- finding controls ------------------------------------------------------------

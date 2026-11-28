@@ -32,7 +32,7 @@ public partial class Main : Control
         Settings.Apply();
         BuildUi();
         GameInstall? install = Session.Install
-            ?? GameInstall.Locate([LoadConfiguredDirectory(), DevelopmentDirectory()]);
+            ?? GameInstall.Locate([LoadConfiguredDirectory(), PortableDirectory(), DevelopmentDirectory()]);
         string[] args = OS.GetCmdlineUserArgs();
 
         if (args.Contains("--check-help"))
@@ -244,7 +244,8 @@ public partial class Main : Control
         }
         bool regionCheck = args.Contains("--check-regions") || args.Contains("--check-exits") || args.Contains("--check-start") || args.Contains("--check-verbs") || args.Contains("--check-memory") || args.Contains("--check-save")
             || args.Contains("--check-debugger") || args.Contains("--check-items") || args.Contains("--check-floor") || args.Contains("--check-character") || args.Contains("--check-dialogue")
-            || args.Contains("--check-journal") || args.Contains("--check-colours") || args.Contains("--check-lighting");
+            || args.Contains("--check-journal") || args.Contains("--check-colours") || args.Contains("--check-lighting")
+            || args.Contains("--check-arena") || args.Contains("--check-arena-release");
         bool screenCheck = args.Contains("--check-intro") || args.Contains("--check-menu") || args.Contains("--check-mods") || args.Contains("--check-saves")
             || args.Contains("--check-party") || args.Contains("--check-chargen") || args.Contains("--check-windows");
         if (args.Contains("--check-install") || (install is null && (regionCheck || screenCheck)))
@@ -472,6 +473,25 @@ public partial class Main : Control
         config.Load(SettingsPath);
         config.SetValue("game", "directory", directory);
         config.Save(SettingsPath);
+    }
+
+    /// <summary>A game folder shipped beside the engine (the installer's GAME/), for portable builds.</summary>
+    private static string? PortableDirectory()
+    {
+        string? dir = Path.GetDirectoryName(OS.GetExecutablePath());
+        for (int i = 0; i < 6 && dir is not null; i++)
+        {
+            foreach (string name in new[] { "GAME", "game", "dark_sun" })
+            {
+                string candidate = Path.Combine(dir, name);
+                if (File.Exists(Path.Combine(candidate, "GPLDATA.GFF")))
+                {
+                    return candidate;
+                }
+            }
+            dir = Path.GetDirectoryName(dir);
+        }
+        return null;
     }
 
     /// <summary>The repository's <c>dark_sun/</c> folder, for runs from a checkout.</summary>

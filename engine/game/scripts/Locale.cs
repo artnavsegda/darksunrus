@@ -1,0 +1,87 @@
+using System.Text;
+using System.Text.Json;
+using Godot;
+
+namespace DarkSun.Engine;
+
+/// <summary>
+/// The engine's own UI strings (the parts the original EXE supplied), in the
+/// language chosen by <c>DARKSUN_LANG</c>. English is the fallback.
+///
+/// The game font is indexed by DOS code-page glyph codes. Russian is written
+/// as normal Cyrillic in the JSON and transliterated here with the same
+/// glyph table the GPL translation uses, so the engine can draw it with the
+/// game's FONT 100 (whose Latin codes were repurposed for Cyrillic).
+/// </summary>
+public static class Locale
+{
+    public static readonly string Language =
+        (System.Environment.GetEnvironmentVariable("DARKSUN_LANG") ?? "ru").ToLowerInvariant();
+
+    private static readonly Dictionary<char, char> RuToGlyph = BuildRuToGlyph();
+
+    private static readonly Dictionary<string, string> Strings = Load();
+
+    /// <summary>The translated string for <paramref name="key"/>, encoded for the game font.</summary>
+    public static string Get(string key) =>
+        Strings.TryGetValue(key, out string? text) ? Encode(text) : key;
+
+    /// <summary>
+    /// An engine UI phrase translated by its English text; a phrase the table
+    /// does not know (a character's name, say) is left exactly as it came.
+    /// </summary>
+    public static string Tr(string english) =>
+        Strings.TryGetValue(english, out string? text) ? Encode(text) : english;
+
+    /// <summary>Upper-case for the current language; Russian is already cased and must not be ASCII-uppercased.</summary>
+    public static string Upper(string text) => Language == "ru" ? text : text.ToUpperInvariant();
+
+    private static string Encode(string text)
+    {
+        if (Language != "ru")
+        {
+            return text;
+        }
+        var builder = new StringBuilder(text.Length);
+        foreach (char c in text)
+        {
+            builder.Append(RuToGlyph.TryGetValue(c, out char glyph) ? glyph : c);
+        }
+        return builder.ToString();
+    }
+
+    private static Dictionary<string, string> Load()
+    {
+        foreach (string language in new[] { Language, "en" })
+        {
+            string path = $"res://strings/{language}.json";
+            if (!Godot.FileAccess.FileExists(path))
+            {
+                continue;
+            }
+            try
+            {
+                using var file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
+                return JsonSerializer.Deserialize<Dictionary<string, string>>(file.GetAsText()) ?? [];
+            }
+            catch (Exception e)
+            {
+                GD.PushWarning($"Locale {path}: {e.Message}");
+            }
+        }
+        return [];
+    }
+
+    private static Dictionary<char, char> BuildRuToGlyph()
+    {
+        // Same glyph-to-Cyrillic table as tools/font-extract/data/cyrillic_rules.txt.
+        const string glyphs =
+            "AАaаBБbбCВcвDГdгEДeдFЕfеGЁgёHЖhжIЗiзJИjиKЙkйLКlкMЛmлNМnмOНoнPОpоQПqпRРrрSСsсTТtтUУuуVФvфWХwхXЦxцYЧyчZШzш%Щ}щ[Ъ~ъ]Ы@ы^Ь\"ь`Э+э{Ю#ю|Я/я";
+        var map = new Dictionary<char, char>();
+        for (int i = 0; i + 1 < glyphs.Length; i += 2)
+        {
+            map[glyphs[i + 1]] = glyphs[i];
+        }
+        return map;
+    }
+}

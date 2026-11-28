@@ -12,6 +12,19 @@ namespace DarkSun.Engine;
 /// </summary>
 public sealed class StoneUi(Palette palette)
 {
+    /// <summary>
+    /// Draw this screen's words in Godot's own font. For a screen of English
+    /// engine text (the mod list): the game font's Latin codes are Cyrillic,
+    /// so English would come out as pseudo-Cyrillic.
+    /// </summary>
+    public static bool Latin { get; set; }
+
+    /// <summary>A label's settings: the game font, or Godot's when <see cref="Latin"/> is on.</summary>
+    public static LabelSettings TextSettings(Color colour) =>
+        Latin
+            ? new LabelSettings { Font = ThemeDB.FallbackFont, FontSize = 9, FontColor = colour }
+            : GameFonts.Settings(colour);
+
     public const int PaletteNumber = 1001;
 
     /// <summary>The text colours: grey-white (52), yellow (47), the status grey (27), red (77).</summary>
@@ -72,8 +85,8 @@ public sealed class StoneUi(Palette palette)
         Label label = Text(button, new Vector2(0, (button.Size.Y - GameFonts.Size) / 2 - 1), width, Face, HorizontalAlignment.Center);
         label.Name = "Text";
         label.Text = text;
-        button.MouseEntered += () => label.LabelSettings = GameFonts.Settings(button.Disabled ? Dim : Yellow);
-        button.MouseExited += () => label.LabelSettings = GameFonts.Settings(button.Disabled ? Dim : Face);
+        button.MouseEntered += () => label.LabelSettings = TextSettings(button.Disabled ? Dim : Yellow);
+        button.MouseExited += () => label.LabelSettings = TextSettings(button.Disabled ? Dim : Face);
         return button;
     }
 
@@ -84,7 +97,7 @@ public sealed class StoneUi(Palette palette)
         if (button.GetNodeOrNull<Label>("Text") is { } label)
         {
             label.Text = text;
-            label.LabelSettings = GameFonts.Settings(disabled ? Dim : Face);
+            label.LabelSettings = TextSettings(disabled ? Dim : Face);
         }
     }
 
@@ -113,7 +126,7 @@ public sealed class StoneUi(Palette palette)
             HorizontalAlignment = align,
             ClipText = true,
             MouseFilter = Control.MouseFilterEnum.Ignore,
-            LabelSettings = GameFonts.Settings(colour),
+            LabelSettings = TextSettings(colour),
         };
         parent.AddChild(label);
         return label;

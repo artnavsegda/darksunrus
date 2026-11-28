@@ -212,6 +212,10 @@ public sealed class CinematicPlayer
     {
         foreach (AcfInstruction i in acf.Instructions)
         {
+            if (System.Environment.GetEnvironmentVariable("DARKSUN_TRACE_CINE") is not null)
+            {
+                Console.WriteLine($"{Seconds,7:F2}s  op {i.Op:x2} [{string.Join(",", i.Args)}]");
+            }
             switch (i.Op)
             {
                 case 0x00:
@@ -254,12 +258,20 @@ public sealed class CinematicPlayer
                     _cycles[i.Arg(0)] = null;
                     break;
                 case 0x28 when i.Arg(0) < ImageSlots:
+                    if (System.Environment.GetEnvironmentVariable("DARKSUN_TRACE_CINE") is not null)
+                    {
+                        Console.WriteLine($"{Seconds,7:F2}s  load BMP {i.Arg(1)} into slot {i.Arg(0)}");
+                    }
                     _images[i.Arg(0)] = _cine.TryRead("BMP ", i.Arg(1), out var bmp) && ImageDecoder.ReadFrames(bmp.Span) is [var f, ..] ? f : null;
                     break;
                 case 0x29 when i.Arg(0) < ImageSlots:
                     _images[i.Arg(0)] = null;
                     break;
                 case 0x2A when i.Arg(0) < ImageSlots:
+                    if (System.Environment.GetEnvironmentVariable("DARKSUN_TRACE_CINE") is not null)
+                    {
+                        Console.WriteLine($"{Seconds,7:F2}s  draw slot {i.Arg(0)} at ({i.SignedArg(1)},{i.SignedArg(2)})");
+                    }
                     if (_images[i.Arg(0)] is { } image)
                     {
                         Draw(_pages[1 - _front], image, i.SignedArg(1), i.SignedArg(2));

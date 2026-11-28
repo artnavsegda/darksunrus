@@ -436,7 +436,7 @@ public partial class SavesView : RetroScreen
     private static string ShortDate(DateTimeOffset saved)
     {
         DateTime local = saved.LocalDateTime;
-        return local.ToString(local.Year == DateTime.Now.Year ? "MMM d HH:mm" : "MMM d yyyy", CultureInfo.InvariantCulture);
+        return local.ToString(local.Year == DateTime.Now.Year ? "dd.MM HH:mm" : "dd.MM.yyyy", CultureInfo.InvariantCulture);
     }
 
     private static string[] DetailsOf(SaveGame s)
@@ -444,20 +444,20 @@ public partial class SavesView : RetroScreen
         DateTime local = s.Saved.LocalDateTime;
         var lines = new List<string>
         {
-            local.ToString("MMM d yyyy", CultureInfo.InvariantCulture),
+            local.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture),
             local.ToString("HH:mm", CultureInfo.InvariantCulture),
-            $"Region {s.Region}",
-            s.Party.Count == 1 ? "1 in party" : $"{s.Party.Count} in party",
+            $"{Locale.Tr("Region")} {s.Region}",
+            $"{s.Party.Count} {Locale.Tr("in party")}",
         };
         if (s.Mods.Count > 0)
         {
-            lines.Add(s.Mods.Count == 1 ? "1 mod" : $"{s.Mods.Count} mods");
+            lines.Add($"{s.Mods.Count} {Locale.Tr(s.Mods.Count == 1 ? "mod" : "mods")}");
         }
         return [.. lines];
     }
 
     private static string Describe(SaveGame save) =>
-        $"region {save.Region} · {save.Saved.LocalDateTime:g} · {save.Party.Count} characters"
+        $"регион {save.Region}; {save.Saved.LocalDateTime:dd.MM.yyyy HH:mm}; {save.Party.Count} персонажа(ей)"
         + (save.Mods.Count > 0 ? $" · mods: {string.Join(", ", save.Mods)}" : "");
 
     /// <summary>A name for a new game: SAVE 1, SAVE 2, …, the first no game has.</summary>

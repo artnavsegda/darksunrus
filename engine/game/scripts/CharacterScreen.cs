@@ -706,7 +706,7 @@ public partial class CharacterScreen : RetroScreen
                 // The active member in palette colour 47, the others in 52 (DS:326E).
                 var colour = GameFonts.Settings(PaletteColour(i == _member ? 47 : 52));
                 page.Hp[i].LabelSettings = page.States[i].LabelSettings = colour;
-                page.Hp[i].Text = there ? $"{_world[i]!.Vitals.Hp}/{_world[i]!.Vitals.MaxHp}" : "";
+                page.Hp[i].Text = there ? $"{_world[i]!.Vitals.Hp}-{_world[i]!.Vitals.MaxHp}" : "";
                 page.States[i].Text = there ? PartyFrames.StatusName(_world[i]!.Vitals.Status, StrongestEffect(i)) : "";
             }
             if (page.Window.Button(FirstBox + i) is { } box)

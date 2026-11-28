@@ -1,0 +1,36 @@
+slice_01: 433 rows, out=433, missing=0, flagged=1
+slice_02: 353 rows, out=353, missing=0, flagged=0
+slice_03: 439 rows, out=439, missing=0, flagged=2
+slice_04: 461 rows, out=461, missing=0, flagged=0
+slice_05: 457 rows, out=457, missing=0, flagged=0
+slice_06: 465 rows, out=465, missing=0, flagged=3
+slice_07: 413 rows, out=413, missing=0, flagged=6
+slice_08: 462 rows, out=462, missing=0, flagged=0
+slice_09: 433 rows, out=433, missing=0, flagged=0
+slice_10: 442 rows, out=442, missing=0, flagged=2
+slice_11: 434 rows, out=434, missing=0, flagged=3
+slice_12: 414 rows, out=414, missing=0, flagged=4
+slice_13: 441 rows, out=441, missing=0, flagged=3
+slice_14: 478 rows, out=478, missing=0, flagged=5
+slice_15: 465 rows, out=465, missing=0, flagged=0
+slice_16: 454 rows, out=454, missing=0, flagged=1
+slice_17: 480 rows, out=480, missing=0, flagged=0
+slice_18: 473 rows, out=473, missing=0, flagged=1
+slice_19: 437 rows, out=437, missing=0, flagged=3
+slice_20: 375 rows, out=375, missing=0, flagged=0
+slice_21: 360 rows, out=360, missing=0, flagged=1
+slice_22: 466 rows, out=466, missing=0, flagged=1
+slice_23: 381 rows, out=381, missing=0, flagged=1
+slice_24: 417 rows, out=417, missing=0, flagged=1
+slice_25: 430 rows, out=430, missing=0, flagged=0
+slice_26: 461 rows, out=461, missing=0, flagged=0
+slice_27: 434 rows, out=434, missing=0, flagged=0
+slice_28: 442 rows, out=442, missing=0, flagged=0
+slice_29: 479 rows, out=479, missing=0, flagged=0
+slice_30: 374 rows, out=374, missing=0, flagged=0
+slice_31: 400 rows, out=400, missing=0, flagged=3
+slice_32: 449 rows, out=449, missing=0, flagged=1
+slice_33: 148 rows, out=148, missing=0, flagged=3
+
+TOTAL: {'rows': 14050, 'ok': 14005, 'missing': 0, 'flagged': 45}
+report: /Users/artnavsegda/Downloads/DarkSun_RU_translation/work/report.tsv

@@ -145,7 +145,7 @@ public sealed class PartyFrames
     private void Hover(string text)
     {
         _saved ??= _status.Text;
-        _status.Text = text;
+        _status.Text = Locale.Tr(text);
     }
 
     private void Unhover()
@@ -159,8 +159,8 @@ public sealed class PartyFrames
 
     private string BarText(int bar, int slot) => _member(slot) is not { } m ? "INACTIVE CHARACTER" : bar switch
     {
-        0 => $"{BarNames[0].Split(':')[0]}: {m.Hp}/{m.MaxHp}",
-        1 => $"{BarNames[1].Split(':')[0]}: {m.Psp}/{m.MaxPsp}",
+        0 => $"{BarNames[0].Split(':')[0]}: {m.Hp}-{m.MaxHp}",
+        1 => $"{BarNames[1].Split(':')[0]}: {m.Psp}-{m.MaxPsp}",
         _ => $"{BarNames[2]}: {StatusName(m.Status, m.Effect).ToUpperInvariant()}",
     };
 
@@ -169,7 +169,7 @@ public sealed class PartyFrames
     /// one (<paramref name="effect"/>), else the status's name.
     /// </summary>
     public static string StatusName(int status, string? effect = null) =>
-        status == Vitals.Well && effect is not null ? effect : status >= 0 && status < StatusNames.Length ? StatusNames[status] : "Okay";
+        status == Vitals.Well && effect is not null ? effect : status >= 0 && status < StatusNames.Length ? Locale.Tr(StatusNames[status].ToUpperInvariant()) : Locale.Tr("OKAY");
 
     /// <summary>Draw the bars and the buttons' states.</summary>
     public void Refresh()
@@ -181,8 +181,8 @@ public sealed class PartyFrames
             if (_selected is not null)
             {
                 Color ink = slot == _selected() ? ViewCharacterText.Yellow : ViewCharacterText.Grey;
-                _numbers[0, slot].Text = m is null ? "" : $"{m.Hp}/{m.MaxHp}";
-                _numbers[1, slot].Text = m is null ? "" : $"{m.Psp}/{m.MaxPsp}";
+                _numbers[0, slot].Text = m is null ? "" : $"{m.Hp}-{m.MaxHp}";
+                _numbers[1, slot].Text = m is null ? "" : $"{m.Psp}-{m.MaxPsp}";
                 _numbers[2, slot].Text = m is null ? "" : StatusName(m.Status, m.Effect);
                 _numbers[0, slot].LabelSettings = _numbers[2, slot].LabelSettings = GameFonts.Settings(ink);
             }

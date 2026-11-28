@@ -57,6 +57,7 @@ public partial class ModsView : RetroScreen
             GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, "res://scenes/main.tscn");
             return;
         }
+        StoneUi.Latin = true;
         _ui = StoneUi.Load();
         Build();
         IReadOnlyList<ModProblem> problems = Verify();
@@ -363,6 +364,7 @@ public partial class ModsView : RetroScreen
 
     private void Refresh()
     {
+        StoneUi.Latin = true;
         ModSet mods = Session.Mods;
         var problems = mods.Problems;
         _top = Math.Clamp(_top, 0, Math.Max(0, mods.All.Count - Slots));
@@ -373,9 +375,9 @@ public partial class ModsView : RetroScreen
             _slots[i].TextureNormal = selected ? _slotSelected : _slotNormal;
             _slots[i].Disabled = mod is null;
             _names[i].Text = mod is null ? "" : mod.DisplayName + (problems.Any(p => p.Mod.Name == mod.Name) ? " !" : "");
-            _names[i].LabelSettings = GameFonts.Settings(selected ? StoneUi.Yellow : mod is { Enabled: true } ? StoneUi.Face : StoneUi.Dim);
+            _names[i].LabelSettings = StoneUi.TextSettings(selected ? StoneUi.Yellow : mod is { Enabled: true } ? StoneUi.Face : StoneUi.Dim);
             _states[i].Text = mod is null ? "" : mod.Enabled ? "ON" : "OFF";
-            _states[i].LabelSettings = GameFonts.Settings(mod is { Enabled: true } ? StoneUi.Face : StoneUi.Dim);
+            _states[i].LabelSettings = StoneUi.TextSettings(mod is { Enabled: true } ? StoneUi.Face : StoneUi.Dim);
         }
         int pages = Math.Max(1, (mods.All.Count + Slots - 1) / Slots);
         _page.Text = pages > 1 ? $"{_top / Slots + 1}/{pages}" : "";
@@ -395,7 +397,7 @@ public partial class ModsView : RetroScreen
             : broken > 0 ? $"{broken} file(s) can't be used"
             : chosen.Enabled ? (counts.GetValueOrDefault(chosen.Name) is int n and > 0 ? $"On: changes {n} things" : "On")
             : "Off";
-        _state.LabelSettings = GameFonts.Settings(broken > 0 ? StoneUi.Red : chosen is { Enabled: true } ? StoneUi.Face : StoneUi.Dim);
+        _state.LabelSettings = StoneUi.TextSettings(broken > 0 ? StoneUi.Red : chosen is { Enabled: true } ? StoneUi.Face : StoneUi.Dim);
         ShowDetails(chosen, problems);
         // Laid out on the next frame: then the arrows know whether there is more.
         Callable.From(() => ScrollDetails(0)).CallDeferred();
@@ -464,7 +466,7 @@ public partial class ModsView : RetroScreen
         CustomMinimumSize = new Vector2(DetailsArea.Size.X - 14, 0), // the arrows' column on the right
         AutowrapMode = path ? TextServer.AutowrapMode.Arbitrary : TextServer.AutowrapMode.WordSmart,
         MouseFilter = MouseFilterEnum.Ignore,
-        LabelSettings = GameFonts.Settings(colour),
+        LabelSettings = StoneUi.TextSettings(colour),
     });
 
     // -- the buttons --------------------------------------------------------------------
@@ -551,4 +553,6 @@ public partial class ModsView : RetroScreen
         OS.ShellOpen(folder);
         Say($"Opened {folder}");
     }
+
+    public override void _ExitTree() => StoneUi.Latin = false;
 }

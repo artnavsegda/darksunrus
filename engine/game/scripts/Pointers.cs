@@ -50,7 +50,15 @@ public static class Pointers
         {
             return;
         }
-        int scale = ViewportScale * Math.Max(1, (int)Math.Min(window.Size.X / 640f, window.Size.Y / 400f));
+        int windowScale = Math.Max(1, (int)Math.Min(window.Size.X / 640f, window.Size.Y / 400f));
+        // macOS sizes an NSImage in points: a 40-pixel image is 40 points (80 device
+        // pixels on a Retina screen), so the pointer would be twice its drawn size.
+        int screenScale = Math.Max(1, (int)Math.Round(DisplayServer.ScreenGetScale(window.CurrentScreen)));
+        int scale = Math.Max(1, (int)Math.Round(ViewportScale * (float)windowScale / screenScale));
+        if (System.Environment.GetEnvironmentVariable("DARKSUN_DEBUG_POINTER") is not null)
+        {
+            GD.Print($"pointer: window={window.Size} windowScale={windowScale} screenScale={screenScale} scale={scale}");
+        }
         if (_shown == (key, scale))
         {
             return;

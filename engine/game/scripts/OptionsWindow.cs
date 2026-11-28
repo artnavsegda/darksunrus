@@ -48,6 +48,7 @@ public partial class OptionsWindow : RetroScreen
 
     public override void _Ready()
     {
+        StoneUi.Latin = false;
         base._Ready();
         Visible = false;
         var backdrop = (ColorRect)GetChild(0);
@@ -59,6 +60,7 @@ public partial class OptionsWindow : RetroScreen
 
     public void Open()
     {
+        StoneUi.Latin = false;
         Visible = true;
         _waitingFor = null;
         ShowPage(keys: false);
@@ -73,6 +75,7 @@ public partial class OptionsWindow : RetroScreen
         }
         _waitingFor = null;
         Visible = false;
+        StoneUi.Latin = false;
         if (!Settings.Save())
         {
             GD.PushWarning("The options couldn't be saved.");
@@ -90,7 +93,7 @@ public partial class OptionsWindow : RetroScreen
         Rect2 bannerAt = _window.RectOf("BUTN", BannerButton);
         _window.Button(BannerButton)!.Visible = false;
         _window.Button(2057)!.Visible = false;
-        _window.AddChild(_ui.Banner("OPTIONS", bannerAt.Position));
+        _window.AddChild(_ui.Banner(Locale.Tr("OPTIONS"), bannerAt.Position));
 
         _slotNormal = _ui.Icon(SlotIcon);
         _slotSelected = _ui.Icon(SlotIcon, SelectedFrame);
@@ -123,7 +126,7 @@ public partial class OptionsWindow : RetroScreen
         // Down the right: the pages of options, the default keys, the list's pages, EXIT.
         _game = Button("GAME", 31, "Sound, display and play", () => ShowPage(keys: false));
         _keysButton = Button("KEYS", 45, "Change the keys", () => ShowPage(keys: true));
-        _defaults = Button("DEFAULTS", 59, "Every key back to its default", () =>
+        _defaults = Button(Locale.Tr("DEFAULTS"), 59, "Every key back to its default", () =>
         {
             Controls.ResetKeys();
             _waitingFor = null;
@@ -166,8 +169,8 @@ public partial class OptionsWindow : RetroScreen
 
     private void Explain(Control control, string help)
     {
-        control.MouseEntered += () => _status.Text = help;
-        control.MouseExited += () => _status.Text = _said;
+        control.MouseEntered += () => _status.Text = Locale.Tr(help);
+        control.MouseExited += () => _status.Text = Locale.Tr(_said);
     }
 
     // -- the options ------------------------------------------------------------------------
@@ -178,7 +181,7 @@ public partial class OptionsWindow : RetroScreen
         new(name, () => OnOff(get()), _ => { set(!get()); Settings.Apply(); }, help);
 
     private static Row Volume(string name, Func<float> get, Action<float> set, string help) =>
-        new(name, () => $"{(int)MathF.Round(get() * 100)}%", step => { set(Math.Clamp(get() + step * 0.1f, 0, 1)); Settings.Apply(); }, help);
+        new(name, () => $"{(int)MathF.Round(get() * 100)}", step => { set(Math.Clamp(get() + step * 0.1f, 0, 1)); Settings.Apply(); }, help);
 
     private static readonly string[] DeviceNames = ["AUTO", "SOUNDFONT", "ADLIB", "OPL3"];
 
@@ -254,9 +257,9 @@ public partial class OptionsWindow : RetroScreen
 
     private void ShowAbout()
     {
-        _about.Text = _waitingFor is not null ? "Esc keeps the old key" : _keysPage ? "Click, then press the new key" : "Click: change. Right: back";
+        _about.Text = Locale.Tr(_waitingFor is not null ? "Esc keeps the old key" : _keysPage ? "Click, then press the new key" : "Click: change. Right: back");
         int row = _hovered >= 0 ? _hovered : _chosen;
-        _status.Text = _hovered >= 0 && row < _rows.Count ? _rows[row].Help : _said;
+        _status.Text = _hovered >= 0 && row < _rows.Count ? Locale.Tr(_rows[row].Help) : Locale.Tr(_said);
     }
 
     /// <summary>Change row <paramref name="row"/> a step (or, on KEYS, wait for its new key).</summary>
@@ -274,17 +277,22 @@ public partial class OptionsWindow : RetroScreen
     private void Wait(string action)
     {
         _waitingFor = action;
-        Say($"Press the new key for {KeyHelp.AllSections.SelectMany(s => s.Lines).FirstOrDefault(l => l.Action == action)?.What ?? action}.");
+        Say($"Нажмите новую клавишу для {KeyHelp.AllSections.SelectMany(s => s.Lines).FirstOrDefault(l => l.Action == action)?.What ?? action}.");
     }
 
     private void Say(string text)
     {
         _said = text.Length > 0 ? text : "Changes apply at once. O or Esc closes.";
-        _status.Text = _said;
+        _status.Text = Locale.Tr(_said);
+        if (System.Environment.GetEnvironmentVariable("DARKSUN_DEBUG_OPTIONS") is not null)
+        {
+            GD.Print($"options about={_about.Text} status={_status.Text} said={_said}");
+        }
     }
 
     private void Refresh()
     {
+        StoneUi.Latin = false;
         float valueWidth = _keysPage ? 70 : 44;
         for (int i = 0; i < Slots; i++)
         {
@@ -293,20 +301,23 @@ public partial class OptionsWindow : RetroScreen
             bool chosen = row == _chosen;
             _slots[i].TextureNormal = chosen ? _slotSelected : _slotNormal;
             _slots[i].Disabled = r is null;
-            _names[i].Text = r?.Name ?? "";
+            _names[i].Text = r is null ? "" : Locale.Tr(r.Name);
             _names[i].Size = new Vector2(_slots[i].Size.X - valueWidth - 10, _names[i].Size.Y);
-            _names[i].LabelSettings = GameFonts.Settings(chosen ? StoneUi.Yellow : StoneUi.Face);
+            _names[i].LabelSettings = StoneUi.TextSettings(chosen ? StoneUi.Yellow : StoneUi.Face);
             string value = r?.Value() ?? "";
-            _values[i].Text = value;
-            _values[i].LabelSettings = GameFonts.Settings(value is "OFF" or "NONE" ? StoneUi.Dim : chosen ? StoneUi.Yellow : StoneUi.Face);
+            _values[i].Text = _keysPage ? value : Locale.Tr(value);
+            Color valueColour = value is "OFF" or "NONE" ? StoneUi.Dim : chosen ? StoneUi.Yellow : StoneUi.Face;
+            _values[i].LabelSettings = _keysPage
+                ? new LabelSettings { Font = ThemeDB.FallbackFont, FontSize = 9, FontColor = valueColour }
+                : StoneUi.TextSettings(valueColour);
         }
         int pages = Math.Max(1, (_rows.Count + Slots - 1) / Slots);
         _page.Text = pages > 1 ? $"{_top / Slots + 1}/{pages}" : "";
         _previous.Visible = _next.Visible = pages > 1;
         _previous.Disabled = _top == 0;
         _next.Disabled = _top + Slots >= _rows.Count;
-        StoneUi.SetText(_game, "GAME", !_keysPage);
-        StoneUi.SetText(_keysButton, "KEYS", _keysPage);
+        StoneUi.SetText(_game, Locale.Tr("GAME"), !_keysPage);
+        StoneUi.SetText(_keysButton, Locale.Tr("KEYS"), _keysPage);
         _defaults.Visible = _keysPage;
         ShowAbout();
     }
@@ -329,14 +340,14 @@ public partial class OptionsWindow : RetroScreen
             _waitingFor = null;
             if (key.Keycode == Key.Escape)
             {
-                Say("Kept the old key.");
+                Say("Оставлена старая клавиша.");
             }
             else
             {
                 Controls.Rebind(action, key);
                 string name = Controls.Name(key);
                 var clash = Controls.Rebindable.Where(a => a != action && KeyHelp.Keys(a).Split(" / ").Contains(KeyHelp.Keys(action)));
-                Say(clash.Any() ? $"{name} is also bound to {string.Join(", ", clash)}: both happen." : $"Bound to {name}.");
+                Say(clash.Any() ? $"{name} уже назначена на {string.Join(", ", clash)}: сработают обе." : $"Назначено: {name}.");
             }
             Refresh();
             return;
@@ -388,4 +399,6 @@ public partial class OptionsWindow : RetroScreen
         Use(row, +1);
         return row < 0 ? null : _rows[row].Value();
     }
+
+    public override void _ExitTree() => StoneUi.Latin = false;
 }

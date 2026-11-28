@@ -14,6 +14,10 @@ build/
 
 # Godot 4.4+ regenerates these on import.
 *.uid
+# Godot-MCP runtime session and test captures.
+engine/game/Screenshots/
+.ai-game-dev/
+**/.ai-game-dev/
 
 # Copyrighted working data: extracted English game text, translation memory,
 # per-slice worksheets. Keep it in a private repository, never publish it.

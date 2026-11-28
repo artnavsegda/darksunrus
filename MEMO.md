@@ -155,6 +155,23 @@ make engine-export
 Нужны Godot **4.7.2 .NET** и **.NET 10**. Шаблоны экспорта — в
 `~/Library/Application Support/Godot/export_templates`.
 
+### Запустить отладку с Godot-MCP
+
+```bash
+export DOTNET_ROOT="$HOME/.dotnet"
+export PATH="$DOTNET_ROOT:$PATH"
+export DARKSUN_DIR="/Users/artnavsegda/dosbox/DarkSunRU_poc"
+export GODOT_MCP_CONNECTION_MODE=Custom
+export GODOT_MCP_START_SERVER=1
+"$HOME/.local/opt/Godot_mono.app/Contents/MacOS/Godot" \
+  --editor --path engine/game
+```
+
+Аддон `engine/game/addons/godot_mcp` поднимает `gamedev-mcp-server` на
+порту, производном от пути проекта (сейчас **26316**), и пишет
+`.ai-game-dev/session.json`. MCP URL: `http://localhost:26316/mcp`.
+Подробности и инструменты — в [`MCP.md`](MCP.md).
+
 ## 5. Лицензии и игровые данные
 
 - Код yuan-ti и наши скрипты — MIT (см. `LICENSE`).
@@ -552,6 +569,8 @@ IRQ 7 конфликтует с LPT. Выставьте Sound Blaster Pro II, п
 - Python: системный `/usr/bin/python3` 3.9.6 (Tkinter), Homebrew Python 3.15
   без Tkinter.
 - Godot 4.7.2 .NET; .NET 10 SDK.
+- Godot-MCP (Ivan Murzak) 0.43.0 + `gamedev-mcp-server` 9.6.4.0:
+  `engine/game/addons/godot_mcp`, плагин включён в `project.godot`.
 - NASM 3.02 (Homebrew).
 - DOSBox-X (`/Applications/dosbox-x.app`).
 - OpenDS: `https://github.com/VirInvictus/opends`, коммит `4425eb5`;

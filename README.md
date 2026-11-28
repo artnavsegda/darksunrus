@@ -3,6 +3,7 @@
 > **Русская локализация:** этот форк содержит перевод Dark Sun, патч,
 > установщик и DOS-патчер. Полный контекст — [`MEMO.md`](MEMO.md),
 > публичная часть — [`localization/`](localization/README.md).
+> Отладка через Godot-MCP — [`MCP.md`](MCP.md).
 
 A new engine for **Dark Sun: Shattered Lands** (SSI, 1993), along with the
 reverse-engineering toolkit used to build it.

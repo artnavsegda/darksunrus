@@ -1,5 +1,10 @@
 ; Engine configuration file.
-; Edit through the Godot editor's Project Settings where possible.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
@@ -9,6 +14,14 @@ config/name="Dark Sun Engine"
 config/description="A new engine for Dark Sun: Shattered Lands that reads the original game files."
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "C#")
+
+[autoload]
+
+PixelScaler="*res://scripts/PixelScaler.cs"
+Music="*res://scripts/Music.cs"
+Sounds="*res://scripts/Sounds.cs"
+KeyHelp="*res://scripts/KeyHelp.cs"
+ColourCycling="*res://scripts/ColourCycling.cs"
 
 [display]
 
@@ -25,16 +38,12 @@ window/stretch/scale_mode="integer"
 project/assembly_name="DarkSunEngine"
 project/solution_directory="../"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg")
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
 textures/vram_compression/import_etc2_astc=true
 2d/snap/snap_2d_transforms_to_pixel=true
-
-[autoload]
-
-PixelScaler="*res://scripts/PixelScaler.cs"
-Music="*res://scripts/Music.cs"
-Sounds="*res://scripts/Sounds.cs"
-KeyHelp="*res://scripts/KeyHelp.cs"
-ColourCycling="*res://scripts/ColourCycling.cs"

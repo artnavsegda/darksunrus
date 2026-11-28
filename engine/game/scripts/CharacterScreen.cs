@@ -332,7 +332,7 @@ public partial class CharacterScreen : RetroScreen
             Add(new Vector2(StatsLeft, StatsTop + Line * i), StatsValues - StatsLeft, AbilityNames[i]);
             _abilities[i] = Add(new Vector2(StatsValues, StatsTop + Line * i), 24);
         }
-        Add(new Vector2(StatsLeft, PsiTop), 30, "PSI:");
+        Add(new Vector2(StatsLeft, PsiTop), 30, Locale.Tr("PSI:"));
         _psp = Add(new Vector2(PsiCentre - 20, PsiTop), 40, "", HorizontalAlignment.Center);
         _armour = Add(new Vector2(StatsLeft, ArmourTop), 80);
         _attacks = Add(new Vector2(StatsLeft, AttacksTop), Width - StatsLeft - 2);
@@ -355,7 +355,7 @@ public partial class CharacterScreen : RetroScreen
             _abilities[i].Text = fighter.Score(i).ToString();
         }
         _psp.Text = $"{_magic.Psp(c)}/{_magic.MaxPsp(c)}";
-        _armour.Text = $"AC: {CharacterSheet.ArmorClass(fighter.Score((int)Ability.Dex), Member!.Items, _world.Items, Session.Rules, CharacterSheet.BaseArmorClassOf(c.Race, new CharacterCreation(Session.Rules, Session.Names, new Random()).ActiveLevels(c), Member!.Items, _world.Items, Session.Rules)),2}";
+        _armour.Text = $"{Locale.Tr("AC:")} {CharacterSheet.ArmorClass(fighter.Score((int)Ability.Dex), Member!.Items, _world.Items, Session.Rules, CharacterSheet.BaseArmorClassOf(c.Race, new CharacterCreation(Session.Rules, Session.Names, new Random()).ActiveLevels(c), Member!.Items, _world.Items, Session.Rules)),2}";
         _attacks.Text = string.Join("\n", AttackLines(fighter));
     }
 

@@ -144,7 +144,7 @@ public partial class ItemWindow : Control
         }
         if (type is not null && (type.Kind & ItemTypeFlags.Armor) != 0)
         {
-            Line(_details, $"AC BONUS:{type.ArmorClass + item.Record.Bonus}", Left, y);
+            Line(_details, $"{Locale.Tr("AC BONUS:")}{type.ArmorClass + item.Record.Bonus}", Left, y);
         }
 
         // A magic item's spell (or psionic power) as its icon, where the USE button is.

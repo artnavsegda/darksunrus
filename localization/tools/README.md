@@ -33,6 +33,7 @@
 - `cine_title_draft.py` — черновой русский титульный экран интро
   (замена `DARK SUN`/`SHATTERED LANDS`/подзаголовка/`ALL RIGHTS RESERVED`); финальный
   арт предполагается дорисовывать вручную.
+- `cine_ssi_draft.py` — черновая SSI-заставка: `presents` → `представляет`.
 
 ## Worksheet
 

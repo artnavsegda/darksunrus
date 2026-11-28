@@ -34,6 +34,7 @@
   (замена `DARK SUN`/`SHATTERED LANDS`/подзаголовка/`ALL RIGHTS RESERVED`); финальный
   арт предполагается дорисовывать вручную.
 - `cine_ssi_draft.py` — черновая SSI-заставка: `presents` → `представляет`.
+- `cine_adnd_draft.py` — черновой AD&D-экран: `Официальный` / `КОМПЬЮТЕРНЫЙ ПРОДУКТ` и перевод мелкого legal-блока.
 
 ## Worksheet
 

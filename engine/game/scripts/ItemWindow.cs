@@ -162,14 +162,14 @@ public partial class ItemWindow : Control
         }
 
         // INFO: who may use it.
-        Line(_users, "USEABLE BY:", Left, 11);
+        Line(_users, Locale.Tr("USEABLE BY:"), Left, 11);
         for (int i = 0; i < users.Count; i++)
         {
             Line(_users, users[i], Left, 19 + UsersLineHeight * i);
         }
         if (users.Count == 0)
         {
-            Line(_users, "NO ONE", Left, 19);
+            Line(_users, Locale.Tr("NO ONE"), Left, 19);
         }
         if (window.Button(InfoButton) is { } info)
         {

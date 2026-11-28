@@ -93,6 +93,40 @@ public static class Locale
     /// <summary>The plain translated text, for Godot's own widgets (tooltips) that do not use the game font.</summary>
     public static string Plain(string english) => Strings.TryGetValue(english, out string? text) ? text : english;
 
+    /// <summary>Wrap long native-tooltip text to a readable width (Godot does not wrap TooltipText).</summary>
+    public static string Wrap(string text, int width = 60)
+    {
+        var result = new StringBuilder();
+        string[] paragraphs = text.Replace("\r\n", "\n").Split('\n');
+        for (int p = 0; p < paragraphs.Length; p++)
+        {
+            int line = 0;
+            foreach (string word in paragraphs[p].Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (line == 0)
+                {
+                    result.Append(word);
+                    line = word.Length;
+                }
+                else if (line + 1 + word.Length > width)
+                {
+                    result.Append('\n').Append(word);
+                    line = word.Length;
+                }
+                else
+                {
+                    result.Append(' ').Append(word);
+                    line += 1 + word.Length;
+                }
+            }
+            if (p + 1 < paragraphs.Length)
+            {
+                result.Append('\n');
+            }
+        }
+        return result.ToString().TrimEnd('\n');
+    }
+
     /// <summary>Turn a game-font glyph string (as SPIN and GPL text are stored) back into readable Cyrillic.</summary>
     public static string Decode(string text)
     {

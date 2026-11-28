@@ -1080,7 +1080,7 @@ public partial class CharacterScreen : RetroScreen
         }
         if (item is not null)
         {
-            _itemsPage.Window.Button(SellButton)!.TooltipText = Locale.Decode(ItemText.Describe(_world, item, Member, MemberName(_member), SpellName));
+            _itemsPage.Window.Button(SellButton)!.TooltipText = Locale.Wrap(Locale.Decode(ItemText.Describe(_world, item, Member, MemberName(_member), SpellName)));
         }
         _itemsPage.Frames.Resting = note ?? (item is null ? StoreText()
             : $"{ItemText.Name(_world, item)}: " + (holder == _store ? $"{Shop.Price(item)}$" : Shop.Offer(item) > 0 ? $"WORTH {Shop.Offer(item)}$" : "I COULDN'T SELL THAT"));

@@ -241,6 +241,8 @@
   "in party": "в отряде",
   "mod": "мод",
   "mods": "модов",
+  "Holding {0}: click a character or open the inventory to take it, the ground to put it down (Esc: back where it was)": "Держите {0}: щёлкните персонажа или откройте инвентарь, чтобы взять; по земле — положить (Esc: вернуть на место)",
+  "Use {0} with… (click an object; right-click: other pointers; Esc puts it away)": "Использовать {0} с… (щёлкните объект; правая кнопка — другие указатели; Esc убирает)",
   "AC BONUS:": "БОНУС ЗАЩ:",
   "CLERICAL SPHERE": "СФЕРА ЖРЕЦА",
   "PSI DISCIPLINES": "ПСИ-ДИСЦИПЛИНЫ",

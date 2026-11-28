@@ -93,6 +93,9 @@ public static class Locale
     /// <summary>The plain translated text, for Godot's own widgets (tooltips) that do not use the game font.</summary>
     public static string Plain(string english) => Strings.TryGetValue(english, out string? text) ? text : english;
 
+    /// <summary>Format a plain translated phrase for a Godot-native widget.</summary>
+    public static string Format(string english, params string[] args) => string.Format(Plain(english), args);
+
     /// <summary>Wrap long native-tooltip text to a readable width (Godot does not wrap TooltipText).</summary>
     public static string Wrap(string text, int width = 60)
     {

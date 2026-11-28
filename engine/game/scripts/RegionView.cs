@@ -2274,7 +2274,7 @@ public partial class RegionView : Node2D
     {
         SetUseWithItem(item);
         _heldFromGround = (item, from);
-        _prompt.Text = $"Holding {ItemText.Name(_world, item)}: click a character or open the inventory to take it, the ground to put it down (Esc: back where it was)";
+        _prompt.Text = Locale.Format("Holding {0}: click a character or open the inventory to take it, the ground to put it down (Esc: back where it was)", Locale.Decode(ItemText.Name(_world, item)));
     }
 
     /// <summary>The party member whose sprite is drawn at map point <paramref name="at"/>, or null.</summary>
@@ -2350,7 +2350,7 @@ public partial class RegionView : Node2D
         _useWithItem = null;
         _heldFromGround = null;
         _prompt.Visible = first is not null;
-        _prompt.Text = first is null ? "" : $"Use {Called(first)} with… (click an object; right-click: other pointers; Esc puts it away)";
+        _prompt.Text = first is null ? "" : Locale.Format("Use {0} with… (click an object; right-click: other pointers; Esc puts it away)", Locale.Decode(Called(first)));
         // DSUN.EXE's pointer mode 3: the item is held on the pointer, which shows it.
         if (first is not null)
         {

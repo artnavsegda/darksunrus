@@ -21,9 +21,9 @@ TOP = "Официальный"
 PRODUCT = "КОМПЬЮТЕРНЫЙ ПРОДУКТ"
 LEGAL = [
     "ADVANCED DUNGEONS & DRAGONS, ЛОГОТИП TSR",
-    "И DARK SUN — ТОВАРНЫЕ ЗНАКИ,",
-    "ПРИНАДЛЕЖАЩИЕ TSR, INC.;",
-    "ИСПОЛЬЗУЮТСЯ ПО ЛИЦЕНЗИИ.",
+    "И DARK SUN ЯВЛЯЮТСЯ ТОВАРНЫМИ ЗНАКАМИ,",
+    "ПРИНАДЛЕЖАЩИМИ TSR, INC.,",
+    "И ИСПОЛЬЗУЮТСЯ ПО ЛИЦЕНЗИИ.",
     "ЛЕЙК-ЖЕНЕВА, ВИСКОНСИН, США.",
 ]
 
@@ -47,7 +47,7 @@ def main():
 
     font = ImageFont.truetype(BOLD, 7)
     for i, line in enumerate(LEGAL):
-        draw.text((50, 150 + i * 9), line, font=font,
+        draw.text((50, 146 + i * 8), line, font=font,
                   fill=(198, 112, 48), anchor="ls")
 
     image.save(dst)

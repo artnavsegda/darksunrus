@@ -1159,7 +1159,10 @@ public sealed partial class GameWorld
                 Put(o.Index, obj);
             }
             obj.Id = o.Id;
-            obj.Name = o.Name;
+            // Names come from the current GFF, not the save: a save made before
+            // the translation still carries English item names.
+            string current = obj.Item is { } item ? Items.NameOf(item) : obj.Record?.Name ?? "";
+            obj.Name = current.Length > 0 ? current : o.Name;
             obj.Hidden = o.Hidden;
             obj.Allegiance = o.Allegiance;
             if (o.Vitals is { } vitals)

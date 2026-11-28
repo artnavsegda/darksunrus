@@ -38,11 +38,11 @@ def main():
     draw.fontmode = "1"  # crisp pixels, like the original card
 
     # Black out the English text areas; the background is a flat black.
-    draw.rectangle((18, 32, 118, 58), fill=(0, 0, 0))
+    draw.rectangle((18, 30, 120, 49), fill=(0, 0, 0))
     draw.rectangle((80, 84, 250, 122), fill=(0, 0, 0))
     draw.rectangle((48, 138, 316, 190), fill=(0, 0, 0))
 
-    draw.text((24, 47), TOP, font=ImageFont.truetype(SANS, 10),
+    draw.text((24, 46), TOP, font=ImageFont.truetype(SANS, 10),
               fill=(190, 186, 176), anchor="ls")
     product_font = ImageFont.truetype(BOLD, 11)
     widths = [draw.textlength(ch, font=product_font) for ch in PRODUCT]

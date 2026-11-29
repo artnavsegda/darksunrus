@@ -22,6 +22,9 @@
   `SDF1`-диффы и `DSUN.EXE.json`.
 - `simplediff.py` — формат `SDF1` (copy/add), чистый Python.
 - `exe_ui.py` — правит UI-строки `DSUN.EXE` на месте.
+- `exe_strings.py` — извлекает NUL-terminated строки из `DSUN.EXE` с файловыми
+  смещениями; `--decode <codec.json>` применяет кодек языка (немецкие умлауты).
+  Дампы игровых строк лежат в приватном репозитории, `extract/`.
 - `spell_names.py` — таблица имён заклинаний в `DSUN.EXE`.
 - `item_names.py` — `NAME 1` в `GPLDATA.GFF`.
 - `name_pools.py` — пулы имён `TEXT` в `RESOURCE.GFF`.

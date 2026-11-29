@@ -13,6 +13,7 @@ AppId={{7F2D9C4A-4D7B-4A0E-9C2E-6B1B2C3D4E5F}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher=Dark Sun Russian translation
+SetupIconFile=icons\DarkSunRU.ico
 DefaultDirName={userdocs}\Dark Sun RU
 DefaultGroupName=Dark Sun RU
 DisableProgramGroupPage=yes
@@ -43,13 +44,14 @@ Source: "payload\PYTHON\*"; DestDir: "{tmp}\DarkSunRU\PYTHON"; Flags: recursesub
 Source: "payload\patch\*"; DestDir: "{tmp}\DarkSunRU\patch"; Flags: recursesubdirs createallsubdirs deleteafterinstall
 Source: "payload\engine\*"; DestDir: "{tmp}\DarkSunRU\engine"; Flags: recursesubdirs createallsubdirs deleteafterinstall
 Source: "payload\DOSBOX\*"; DestDir: "{tmp}\DarkSunRU\DOSBOX"; Flags: recursesubdirs createallsubdirs deleteafterinstall
+Source: "icons\DarkSunRU.ico"; DestDir: "{tmp}\DarkSunRU"; Flags: deleteafterinstall
 
 [Icons]
-Name: "{group}\Dark Sun (yuan-ti)"; Filename: "{app}\Запустить Dark Sun (yuan-ti).bat"; WorkingDir: "{app}"; Tasks: yuanti
-Name: "{group}\Dark Sun (DOSBox)"; Filename: "{app}\Запустить Dark Sun (DOSBox).bat"; WorkingDir: "{app}"; Tasks: dosbox
-Name: "{group}\Удалить Dark Sun"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Dark Sun (yuan-ti)"; Filename: "{app}\Запустить Dark Sun (yuan-ti).bat"; WorkingDir: "{app}"; Tasks: yuanti desktopicon
-Name: "{autodesktop}\Dark Sun (DOSBox)"; Filename: "{app}\Запустить Dark Sun (DOSBox).bat"; WorkingDir: "{app}"; Tasks: dosbox desktopicon
+Name: "{group}\Dark Sun (yuan-ti)"; Filename: "{app}\Запустить Dark Sun (yuan-ti).bat"; WorkingDir: "{app}"; IconFilename: "{app}\icons\DarkSunRU.ico"; Tasks: yuanti
+Name: "{group}\Dark Sun (DOSBox)"; Filename: "{app}\Запустить Dark Sun (DOSBox).bat"; WorkingDir: "{app}"; IconFilename: "{app}\icons\DarkSunRU.ico"; Tasks: dosbox
+Name: "{group}\Удалить Dark Sun"; Filename: "{uninstallexe}"; IconFilename: "{app}\icons\DarkSunRU.ico"
+Name: "{autodesktop}\Dark Sun (yuan-ti)"; Filename: "{app}\Запустить Dark Sun (yuan-ti).bat"; WorkingDir: "{app}"; IconFilename: "{app}\icons\DarkSunRU.ico"; Tasks: yuanti desktopicon
+Name: "{autodesktop}\Dark Sun (DOSBox)"; Filename: "{app}\Запустить Dark Sun (DOSBox).bat"; WorkingDir: "{app}"; IconFilename: "{app}\icons\DarkSunRU.ico"; Tasks: dosbox desktopicon
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\GAME"
@@ -61,12 +63,14 @@ Type: files; Name: "{app}\Запустить Dark Sun (DOSBox).bat"
 Type: files; Name: "{app}\Запустить Dark Sun (yuan-ti).bat"
 
 [Run]
-Filename: "{app}\Запустить Dark Sun (yuan-ti).bat"; Description: "Запустить Dark Sun (yuan-ti)"; Flags: postinstall nowait skipifsilent; Tasks: yuanti
-Filename: "{app}\Запустить Dark Sun (DOSBox).bat"; Description: "Запустить Dark Sun (DOSBox)"; Flags: postinstall nowait skipifsilent; Tasks: dosbox
+Filename: "{app}\Запустить Dark Sun (yuan-ti).bat"; Check: CanLaunch(0, 'Запустить Dark Sun (yuan-ti).bat'); Flags: nowait skipifsilent; Tasks: yuanti
+Filename: "{app}\Запустить Dark Sun (DOSBox).bat"; Check: CanLaunch(1, 'Запустить Dark Sun (DOSBox).bat'); Flags: nowait skipifsilent; Tasks: dosbox
+Filename: "{app}\Запустить Dark Sun (DOSBox, MIDI).bat"; Check: CanLaunch(2, 'Запустить Dark Sun (DOSBox, MIDI).bat'); Flags: nowait skipifsilent; Tasks: dosbox
 
 [Code]
 var
   SourcePage: TInputDirWizardPage;
+  LaunchPage: TInputOptionWizardPage;
 
 procedure InitializeWizard;
 begin
@@ -77,6 +81,17 @@ begin
     False, '');
   SourcePage.Add('Папка игры (GOG/retail 1.10):');
   SourcePage.Values[0] := ExpandConstant('{param:SOURCE|}');
+
+  LaunchPage := CreateInputOptionPage(wpSelectTasks,
+    'Запуск после установки',
+    'Что запустить после завершения?',
+    'Можно выбрать только один вариант.',
+    True, False);
+  LaunchPage.Add('Запустить Dark Sun (yuan-ti)');
+  LaunchPage.Add('Запустить Dark Sun (DOSBox, AdLib)');
+  LaunchPage.Add('Запустить Dark Sun (DOSBox, SoundFont)');
+  LaunchPage.Add('Не запускать');
+  LaunchPage.Values[0] := True;
 end;
 
 function GetSource(Param: String): String;
@@ -86,6 +101,16 @@ begin
     Result := SourcePage.Values[0];
   if Result = '' then
     Result := ExpandConstant('{param:SOURCE|}');
+end;
+
+function LaunchMode(Index: Integer): Boolean;
+begin
+  Result := (LaunchPage <> nil) and LaunchPage.Values[Index];
+end;
+
+function CanLaunch(Index: Integer; FileName: String): Boolean;
+begin
+  Result := LaunchMode(Index) and FileExists(ExpandConstant('{app}\') + FileName);
 end;
 
 function GetFlags(Param: String): String;
@@ -139,5 +164,8 @@ begin
     end;
     FileCopy(ExpandConstant('{tmp}\DarkSunRU\VERSION.txt'),
              ExpandConstant('{app}\VERSION.txt'), False);
+    ForceDirectories(ExpandConstant('{app}\icons'));
+    FileCopy(ExpandConstant('{tmp}\DarkSunRU\DarkSunRU.ico'),
+             ExpandConstant('{app}\icons\DarkSunRU.ico'), False);
   end;
 end;

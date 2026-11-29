@@ -16,10 +16,13 @@ import sys
 import threading
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(os.environ.get('DARKSUN_INSTALLER_ROOT', Path(__file__).resolve().parent))
 PATCH = ROOT / 'patch'
 ENGINE = ROOT / 'engine'
 DOSBOX = ROOT / 'DOSBOX'
+SOUND_SB = ROOT / 'SOUND-SB.CFG'
+SOUND_MIDI = ROOT / 'SOUND-MIDI.CFG'
+SOUND_FONT = ROOT / 'soundfonts' / 'TimGM6mb.sf2'
 sys.path.insert(0, str(PATCH))
 from simplediff import apply_patch  # noqa: E402
 
@@ -92,6 +95,37 @@ def copy_dosbox(dst):
     return True
 
 
+def copy_adv_drivers(dosbox, game):
+    """The game's SOUND.CFG loads *.ADV from its current directory."""
+    if not dosbox.is_dir():
+        return
+    for adv in dosbox.iterdir():
+        if adv.is_file() and adv.suffix.lower() == '.adv':
+            shutil.copyfile(adv, game / adv.name)
+
+
+def configure_sound(game):
+    """The default is Sound Blaster Pro 2 FM (AdLib); MIDI is a second shortcut."""
+    if SOUND_SB.is_file():
+        shutil.copyfile(SOUND_SB, game / 'SOUND.CFG')
+        shutil.copyfile(SOUND_SB, game / 'SOUND-SB.CFG')
+    if SOUND_MIDI.is_file():
+        shutil.copyfile(SOUND_MIDI, game / 'SOUND-MIDI.CFG')
+    if SOUND_FONT.is_file():
+        # yuan-ti looks for a .sf2 in the game folder.
+        shutil.copyfile(SOUND_FONT, game / SOUND_FONT.name)
+
+
+def configure_dosbox(dosbox):
+    """DOSBox needs the absolute path to the bundled SF2, not a relative one."""
+    config = dosbox / 'dosbox-midi.conf'
+    font = dosbox / 'soundfonts' / 'TimGM6mb.sf2'
+    if config.is_file() and font.is_file():
+        text = config.read_text(encoding='utf-8')
+        text = text.replace('soundfont = soundfonts/TimGM6mb.sf2', f'soundfont = {font.as_posix()}')
+        config.write_text(text, encoding='utf-8')
+
+
 def copy_engine(dst):
     if not ENGINE.is_dir():
         raise RuntimeError('В комплекте нет папки engine/ для этой платформы.')
@@ -131,16 +165,17 @@ def write_launchers(out, dosbox=True, yuant=True):
         p.write_text('''#!/bin/zsh
 cd "$(dirname "$0")"
 GAME="$PWD/GAME"
+cp "GAME/SOUND-SB.CFG" "GAME/SOUND.CFG"
 if [ -x "$PWD/DOSBOX/DOSBox Staging.app/Contents/MacOS/dosbox" ]; then
-  exec "$PWD/DOSBOX/DOSBox Staging.app/Contents/MacOS/dosbox" -conf "$PWD/DOSBOX/dosbox-staging.conf" -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+  exec "$PWD/DOSBOX/DOSBox Staging.app/Contents/MacOS/dosbox" -conf "$PWD/DOSBOX/dosbox-staging.conf" -c "mount c \\"$GAME\\"" -c "c:" -c "darksun.bat"
 elif [ -x "$PWD/DOSBOX/dosbox-x" ]; then
-  exec "$PWD/DOSBOX/dosbox-x" -conf "$PWD/DOSBOX/dosbox-x.conf" -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+  exec "$PWD/DOSBOX/dosbox-x" -conf "$PWD/DOSBOX/dosbox-x.conf" -c "mount c \\"$GAME\\"" -c "c:" -c "darksun.bat"
 elif [ -x "/Applications/dosbox-x.app/Contents/MacOS/dosbox-x" ]; then
-  exec "/Applications/dosbox-x.app/Contents/MacOS/dosbox-x" -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+  exec "/Applications/dosbox-x.app/Contents/MacOS/dosbox-x" -c "mount c \\"$GAME\\"" -c "c:" -c "darksun.bat"
 elif command -v dosbox-x >/dev/null 2>&1; then
-  exec dosbox-x -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+  exec dosbox-x -c "mount c \\"$GAME\\"" -c "c:" -c "darksun.bat"
 elif command -v dosbox >/dev/null 2>&1; then
-  exec dosbox -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+  exec dosbox -c "mount c \\"$GAME\\"" -c "c:" -c "darksun.bat"
 else
   echo "Установите DOSBox-X: https://dosbox-x.com/"
   read -r "?Нажмите Enter..."
@@ -152,16 +187,17 @@ fi
         p.write_text('''@echo off
 cd /d "%~dp0"
 set GAME=%CD%\\GAME
+copy /Y "%~dp0GAME\\SOUND-SB.CFG" "%~dp0GAME\\SOUND.CFG" >nul
 if exist "%~dp0DOSBOX\\dosbox.exe" (
-  start "" "%~dp0DOSBOX\\dosbox.exe" -conf "%~dp0DOSBOX\\dosbox-staging.conf" -c "mount d \\"%GAME%\\"" -c "d:" -c "darksun.bat"
+  start "" "%~dp0DOSBOX\\dosbox.exe" -conf "%~dp0DOSBOX\\dosbox-staging.conf" -c "mount c \\"%GAME%\\"" -c "c:" -c "darksun.bat"
   exit /b
 )
 if exist "%~dp0DOSBOX\\dosbox-x.exe" (
-  start "" "%~dp0DOSBOX\\dosbox-x.exe" -conf "%~dp0DOSBOX\\dosbox-x.conf" -c "mount d \\"%GAME%\\"" -c "d:" -c "darksun.bat"
+  start "" "%~dp0DOSBOX\\dosbox-x.exe" -conf "%~dp0DOSBOX\\dosbox-x.conf" -c "mount c \\"%GAME%\\"" -c "c:" -c "darksun.bat"
   exit /b
 )
-where dosbox-x >nul 2>nul && (start "" dosbox-x -c "mount d \\"%GAME%\\"" -c "d:" -c "darksun.bat" & exit /b)
-where dosbox >nul 2>nul && (start "" dosbox -c "mount d \\"%GAME%\\"" -c "d:" -c "darksun.bat" & exit /b)
+where dosbox-x >nul 2>nul && (start "" dosbox-x -c "mount c \\"%GAME%\\"" -c "c:" -c "darksun.bat" & exit /b)
+where dosbox >nul 2>nul && (start "" dosbox -c "mount c \\"%GAME%\\"" -c "c:" -c "darksun.bat" & exit /b)
 echo Установите DOSBox-X: https://dosbox-x.com/
 pause
 ''', encoding='utf-8')
@@ -170,19 +206,59 @@ pause
         p.write_text('''#!/bin/sh
 cd "$(dirname "$0")"
 GAME="$PWD/GAME"
+cp "GAME/SOUND-SB.CFG" "GAME/SOUND.CFG"
 if [ -x "$PWD/DOSBOX/dosbox" ]; then
-  exec "$PWD/DOSBOX/dosbox" -conf "$PWD/DOSBOX/dosbox-staging.conf" -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+  exec "$PWD/DOSBOX/dosbox" -conf "$PWD/DOSBOX/dosbox-staging.conf" -c "mount c \\"$GAME\\"" -c "c:" -c "darksun.bat"
 elif [ -x "$PWD/DOSBOX/dosbox-x" ]; then
-  exec "$PWD/DOSBOX/dosbox-x" -conf "$PWD/DOSBOX/dosbox-x.conf" -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+  exec "$PWD/DOSBOX/dosbox-x" -conf "$PWD/DOSBOX/dosbox-x.conf" -c "mount c \\"$GAME\\"" -c "c:" -c "darksun.bat"
 elif command -v dosbox-staging >/dev/null 2>&1; then
-  exec dosbox-staging -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+  exec dosbox-staging -c "mount c \\"$GAME\\"" -c "c:" -c "darksun.bat"
 elif command -v dosbox-x >/dev/null 2>&1; then
-  exec dosbox-x -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+  exec dosbox-x -c "mount c \\"$GAME\\"" -c "c:" -c "darksun.bat"
 elif command -v dosbox >/dev/null 2>&1; then
-  exec dosbox -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+  exec dosbox -c "mount c \\"$GAME\\"" -c "c:" -c "darksun.bat"
 else
   echo "Установите DOSBox-X"
 fi
+''', encoding='utf-8')
+        p.chmod(0o755)
+    write_midi_launcher(out, system)
+
+
+def write_midi_launcher(out, system):
+    if system == 'darwin':
+        p = out / 'Запустить Dark Sun (DOSBox, MIDI).command'
+        p.write_text('''#!/bin/zsh
+cd "$(dirname "$0")"
+cp "GAME/SOUND-MIDI.CFG" "GAME/SOUND.CFG"
+if [ -x "$PWD/DOSBOX/DOSBox Staging.app/Contents/MacOS/dosbox" ]; then
+  exec "$PWD/DOSBOX/DOSBox Staging.app/Contents/MacOS/dosbox" -conf "$PWD/DOSBOX/dosbox-midi.conf" -c "mount c \\"$PWD/GAME\\"" -c "c:" -c "darksun.bat"
+fi
+echo "В комплекте нет DOSBox Staging для MIDI."
+read -r "?Нажмите Enter..."
+''', encoding='utf-8')
+        p.chmod(0o755)
+    elif system.startswith('win'):
+        p = out / 'Запустить Dark Sun (DOSBox, MIDI).bat'
+        p.write_text('''@echo off
+cd /d "%~dp0"
+copy /Y "%~dp0GAME\\\\SOUND-MIDI.CFG" "%~dp0GAME\\\\SOUND.CFG" >nul
+if exist "%~dp0DOSBOX\\\\dosbox.exe" (
+  start "" "%~dp0DOSBOX\\\\dosbox.exe" -conf "%~dp0DOSBOX\\\\dosbox-midi.conf" -c "mount c \\"%~dp0GAME\\"" -c "c:" -c "darksun.bat"
+  exit /b
+)
+echo В комплекте нет DOSBox Staging для MIDI.
+pause
+''', encoding='utf-8')
+    else:
+        p = out / 'Запустить Dark Sun (DOSBox, MIDI).sh'
+        p.write_text('''#!/bin/sh
+cd "$(dirname "$0")"
+cp "GAME/SOUND-MIDI.CFG" "GAME/SOUND.CFG"
+if [ -x "$PWD/DOSBOX/dosbox" ]; then
+  exec "$PWD/DOSBOX/dosbox" -conf "$PWD/DOSBOX/dosbox-midi.conf" -c "mount c \\"$PWD/GAME\\"" -c "c:" -c "darksun.bat"
+fi
+echo "В комплекте нет DOSBox Staging для MIDI."
 ''', encoding='utf-8')
         p.chmod(0o755)
 
@@ -206,11 +282,18 @@ def install(source, dest, dosbox=True, yuant=True, log=print):
     copy_game(src, game)
     log('Применяю перевод…')
     patch_game(game)
+    configure_sound(game)
     if yuant:
         log('Копирую yuan-ti…')
         copy_engine(out / 'YUANTI')
     if dosbox and copy_dosbox(out / 'DOSBOX'):
         log('Копирую DOSBox…')
+        copy_adv_drivers(out / 'DOSBOX', game)
+        if SOUND_FONT.is_file():
+            fonts = out / 'DOSBOX' / 'soundfonts'
+            fonts.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(SOUND_FONT, fonts / SOUND_FONT.name)
+        configure_dosbox(out / 'DOSBOX')
     log('Создаю ярлыки…')
     write_launchers(out, dosbox, yuant)
     dosbox_note = ('В комплекте свой DOSBox.\n' if (out / 'DOSBOX').is_dir()

@@ -192,7 +192,12 @@ def install(source, dest, dosbox=True, yuant=True, log=print):
     out = Path(dest).expanduser()
     if not src.is_dir():
         raise RuntimeError('Папка игры не найдена.')
-    if out.exists() and any(out.iterdir()):
+    # Inno Setup writes its uninstaller and this log before running the helper;
+    # those are not "existing files" for the purpose of a fresh install.
+    def inno_file(path):
+        return path.name.startswith('unins') or path.name == 'install.log'
+
+    if out.exists() and any(item for item in out.iterdir() if not inno_file(item)):
         raise RuntimeError('Папка назначения не пуста.')
     log('Проверяю файлы игры…')
     verify_source(src)
@@ -280,8 +285,24 @@ if __name__ == '__main__':
     ap.add_argument('--no-dosbox', action='store_true')
     ap.add_argument('--no-yuanti', action='store_true')
     ap.add_argument('--gui', action='store_true')
+    ap.add_argument('--log', help='write the install log to this file')
     a = ap.parse_args()
     if a.gui or not (a.source and a.dest):
         gui()
     else:
-        install(a.source, a.dest, not a.no_dosbox, not a.no_yuanti)
+        logger = print
+        handle = None
+        if a.log:
+            handle = open(a.log, 'w', encoding='utf-8')
+            def logger(message):
+                print(message)
+                handle.write(message + '\n')
+                handle.flush()
+        try:
+            install(a.source, a.dest, not a.no_dosbox, not a.no_yuanti, log=logger)
+        except Exception as exc:
+            logger('ОШИБКА: ' + str(exc))
+            raise SystemExit(1)
+        finally:
+            if handle is not None:
+                handle.close()

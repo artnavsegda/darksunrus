@@ -1,0 +1,143 @@
+; Inno Setup 7 script for the Windows installer.
+; Build from the repository:
+;   iscc /Qp windows.iss
+; The payload/ folder must contain install.py, PYTHON/, patch/, engine/,
+; DOSBOX/ and VERSION.txt.
+
+#define AppName "Dark Sun: Shattered Lands — Russian"
+#define AppVersion "0.99.1"
+#define AppExe "DarkSunRU-Setup-" + AppVersion
+
+[Setup]
+AppId={{7F2D9C4A-4D7B-4A0E-9C2E-6B1B2C3D4E5F}
+AppName={#AppName}
+AppVersion={#AppVersion}
+AppPublisher=Dark Sun Russian translation
+DefaultDirName={userdocs}\Dark Sun RU
+DefaultGroupName=Dark Sun RU
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+OutputDir=output
+OutputBaseFilename={#AppExe}
+Compression=lzma2/max
+SolidCompression=yes
+WizardStyle=modern
+ArchitecturesInstallIn64BitMode=x64compatible
+UninstallDisplayName={#AppName}
+AllowNoIcons=yes
+SetupLogging=yes
+
+[Languages]
+Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "dosbox"; Description: "DOSBox-версия (GAME и ярлык DOSBox)"; GroupDescription: "Что установить:"; Flags: checkedonce
+Name: "yuanti"; Description: "yuan-ti (движок и ярлык)"; GroupDescription: "Что установить:"; Flags: checkedonce
+Name: "desktopicon"; Description: "Ярлыки на рабочем столе"; GroupDescription: "Ярлыки:"; Flags: unchecked
+
+[Files]
+Source: "payload\install.py"; DestDir: "{tmp}\DarkSunRU"; Flags: deleteafterinstall
+Source: "payload\VERSION.txt"; DestDir: "{tmp}\DarkSunRU"; Flags: deleteafterinstall
+Source: "payload\PYTHON\*"; DestDir: "{tmp}\DarkSunRU\PYTHON"; Flags: recursesubdirs createallsubdirs deleteafterinstall
+Source: "payload\patch\*"; DestDir: "{tmp}\DarkSunRU\patch"; Flags: recursesubdirs createallsubdirs deleteafterinstall
+Source: "payload\engine\*"; DestDir: "{tmp}\DarkSunRU\engine"; Flags: recursesubdirs createallsubdirs deleteafterinstall
+Source: "payload\DOSBOX\*"; DestDir: "{tmp}\DarkSunRU\DOSBOX"; Flags: recursesubdirs createallsubdirs deleteafterinstall
+
+[Icons]
+Name: "{group}\Dark Sun (yuan-ti)"; Filename: "{app}\Запустить Dark Sun (yuan-ti).bat"; WorkingDir: "{app}"; Tasks: yuanti
+Name: "{group}\Dark Sun (DOSBox)"; Filename: "{app}\Запустить Dark Sun (DOSBox).bat"; WorkingDir: "{app}"; Tasks: dosbox
+Name: "{group}\Удалить Dark Sun"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\Dark Sun (yuan-ti)"; Filename: "{app}\Запустить Dark Sun (yuan-ti).bat"; WorkingDir: "{app}"; Tasks: yuanti desktopicon
+Name: "{autodesktop}\Dark Sun (DOSBox)"; Filename: "{app}\Запустить Dark Sun (DOSBox).bat"; WorkingDir: "{app}"; Tasks: dosbox desktopicon
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\GAME"
+Type: filesandordirs; Name: "{app}\YUANTI"
+Type: filesandordirs; Name: "{app}\DOSBOX"
+Type: files; Name: "{app}\install.log"
+Type: files; Name: "{app}\README-RU.txt"
+Type: files; Name: "{app}\Запустить Dark Sun (DOSBox).bat"
+Type: files; Name: "{app}\Запустить Dark Sun (yuan-ti).bat"
+
+[Run]
+Filename: "{app}\Запустить Dark Sun (yuan-ti).bat"; Description: "Запустить Dark Sun (yuan-ti)"; Flags: postinstall nowait skipifsilent; Tasks: yuanti
+Filename: "{app}\Запустить Dark Sun (DOSBox).bat"; Description: "Запустить Dark Sun (DOSBox)"; Flags: postinstall nowait skipifsilent; Tasks: dosbox
+
+[Code]
+var
+  SourcePage: TInputDirWizardPage;
+
+procedure InitializeWizard;
+begin
+  SourcePage := CreateInputDirPage(wpSelectDir,
+    'Папка Dark Sun',
+    'Где установлена английская версия игры?',
+    'Выберите папку, в которой лежат DSUN.EXE, GPLDATA.GFF, RESOURCE.GFF, CINE.GFF и SEGOBJEX.GFF.',
+    False, '');
+  SourcePage.Add('Папка игры (GOG/retail 1.10):');
+  SourcePage.Values[0] := ExpandConstant('{param:SOURCE|}');
+end;
+
+function GetSource(Param: String): String;
+begin
+  Result := '';
+  if SourcePage <> nil then
+    Result := SourcePage.Values[0];
+  if Result = '' then
+    Result := ExpandConstant('{param:SOURCE|}');
+end;
+
+function GetFlags(Param: String): String;
+begin
+  Result := '';
+  if not WizardIsTaskSelected('dosbox') then
+    Result := Result + ' --no-dosbox';
+  if not WizardIsTaskSelected('yuanti') then
+    Result := Result + ' --no-yuanti';
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  Folder: String;
+begin
+  Result := True;
+  if CurPageID = SourcePage.ID then
+  begin
+    Folder := GetSource('');
+    if not FileExists(AddBackslash(Folder) + 'DSUN.EXE') or
+       not FileExists(AddBackslash(Folder) + 'GPLDATA.GFF') then
+    begin
+      MsgBox('В этой папке нет DSUN.EXE и GPLDATA.GFF.' + #13#10 +
+             'Укажите папку установленной игры Dark Sun 1.10.', mbError, MB_OK);
+      Result := False;
+    end;
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Code: Integer;
+  Params, Source, LogFile: String;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    Source := GetSource('');
+    LogFile := ExpandConstant('{app}\install.log');
+    Params := '"' + ExpandConstant('{tmp}\DarkSunRU\install.py') + '"' +
+      ' --source "' + Source + '"' +
+      ' --dest "' + ExpandConstant('{app}') + '"' +
+      ' --log "' + LogFile + '"' +
+      GetFlags('');
+    if (Source = '') or
+       (not Exec(ExpandConstant('{tmp}\DarkSunRU\PYTHON\python.exe'), Params, '',
+                 SW_HIDE, ewWaitUntilTerminated, Code)) or (Code <> 0) then
+    begin
+      MsgBox('Установка не завершена. Подробности: ' + #13#10 + LogFile,
+             mbError, MB_OK);
+      Abort;
+    end;
+    FileCopy(ExpandConstant('{tmp}\DarkSunRU\VERSION.txt'),
+             ExpandConstant('{app}\VERSION.txt'), False);
+  end;
+end;

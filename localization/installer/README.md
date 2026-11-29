@@ -58,6 +58,24 @@ WinForms и вложенный `PYTHON/python.exe`; системный Python и
 выполняет `xattr -cr` и `codesign --force --deep --sign -` для копии в
 `YUANTI/`. Если запускаете движок вручную из архива, сделайте то же самое.
 
+## Windows: нативный установщик
+
+`windows.iss` — сценарий **Inno Setup 7**. Он даёт обычный мастер `.exe`:
+выбор папки игры и назначения, галочки DOSBox/yuan-ti, ярлыки, uninstall.
+Python и `py` на машине игрока не нужны: рядом кладётся `PYTHON/` (CPython
+embeddable), а `install.py` запускается из мастера.
+
+Сборка (Windows или Wine/CrossOver):
+
+```bash
+# разложить payload: install.py, PYTHON/, patch/, engine/, DOSBOX/, VERSION.txt
+iscc /Qp windows.iss
+# -> output\DarkSunRU-Setup-<version>.exe
+```
+
+В Windows-релизе 0.99.1 этот setup проверен под CrossOver: патч применяется,
+хеши пяти файлов совпадают с `manifest.json`, вложенный DOSBox запускается.
+
 ## DOSBox
 
 Ярлыки монтируют `GAME/` как `D:`: DOSBox-X по умолчанию занимает `C:` под

@@ -16,6 +16,12 @@ import sys
 import threading
 from pathlib import Path
 
+try:
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+except Exception:
+    pass
+
 ROOT = Path(os.environ.get('DARKSUN_INSTALLER_ROOT', Path(__file__).resolve().parent))
 PATCH = ROOT / 'patch'
 ENGINE = ROOT / 'engine'
@@ -243,7 +249,7 @@ def copy_engine(dst):
 
 
 def windows_script(text):
-    return text.replace('\r\n', '\n').replace('\n', '\r\n')
+    return text.replace('\r\n', '\n').replace('\r', '\n').replace('\n', '\r\n')
 
 
 DOSBOX_PROFILE_APPLESCRIPT = '''set choice to choose from list {"AdLib / PCM", "SoundFont / PCM"} with title "Dark Sun: Shattered Lands" with prompt "Какой звук в DOSBox?" default items {"AdLib / PCM"} OK button name "Запустить" cancel button name "Отмена"
@@ -266,10 +272,8 @@ def write_launchers(out, dosbox=True, yuant=True):
         make_macos_app(out, 'Dark Sun (yuan-ti).app', script,
                        'DarkSunYuanTi.icns', 'org.darksun.ru.yuanti')
     elif yuant and (ENGINE / 'DarkSunEngine.exe').is_file():
-        p = out / 'Запустить Dark Sun (yuan-ti).bat'
-        p.write_text(windows_script(WINDOWS_LANGUAGE_PRELUDE
-                                    + 'start "" "YUANTI\\DarkSunEngine.exe"\n'),
-                     encoding='utf-8')
+        # The Windows shortcut goes straight to DarkSunEngine.exe: no console.
+        pass
     elif yuant:
         p = out / 'Запустить Dark Sun (yuan-ti).sh'
         p.write_text(shell_language_prelude()
@@ -312,20 +316,20 @@ def write_launchers(out, dosbox=True, yuant=True):
         return
     if system.startswith('win'):
         p = out / 'Запустить Dark Sun (DOSBox).bat'
-        p.write_text(windows_script(WINDOWS_LANGUAGE_PRELUDE + '''copy /Y "%GAME%\\SOUND-SB.CFG" "%GAME%\\SOUND.CFG" >nul
+        p.write_bytes(windows_script(WINDOWS_LANGUAGE_PRELUDE + '''copy /Y "%GAME%\\SOUND-SB.CFG" "%GAME%\\SOUND.CFG" >nul
 if exist "%~dp0DOSBOX\\dosbox.exe" (
-  start "" "%~dp0DOSBOX\\dosbox.exe" -conf "%~dp0DOSBOX\\dosbox-staging.conf" -c "mount c \\"%GAME%\\"" -c "c:" -c "darksun.bat"
+  start "" "%~dp0DOSBOX\\dosbox.exe" -conf "%~dp0DOSBOX\\dosbox-staging.conf" -c "mount c %GAME%" -c "c:" -c "darksun.bat"
   exit /b
 )
 if exist "%~dp0DOSBOX\\dosbox-x.exe" (
-  start "" "%~dp0DOSBOX\\dosbox-x.exe" -conf "%~dp0DOSBOX\\dosbox-x.conf" -c "mount c \\"%GAME%\\"" -c "c:" -c "darksun.bat"
+  start "" "%~dp0DOSBOX\\dosbox-x.exe" -conf "%~dp0DOSBOX\\dosbox-x.conf" -c "mount c %GAME%" -c "c:" -c "darksun.bat"
   exit /b
 )
-where dosbox-x >nul 2>nul && (start "" dosbox-x -c "mount c \\"%GAME%\\"" -c "c:" -c "darksun.bat" & exit /b)
-where dosbox >nul 2>nul && (start "" dosbox -c "mount c \\"%GAME%\\"" -c "c:" -c "darksun.bat" & exit /b)
+where dosbox-x >nul 2>nul && (start "" dosbox-x -c "mount c %GAME%" -c "c:" -c "darksun.bat" & exit /b)
+where dosbox >nul 2>nul && (start "" dosbox -c "mount c %GAME%" -c "c:" -c "darksun.bat" & exit /b)
 echo Установите DOSBox-X: https://dosbox-x.com/
 pause
-'''), encoding='utf-8')
+''').encode('utf-8'))
     else:
         p = out / 'Запустить Dark Sun (DOSBox).sh'
         p.write_text(shell_language_prelude() + '''cp "$GAME/SOUND-SB.CFG" "$GAME/SOUND.CFG"
@@ -350,14 +354,14 @@ fi
 def write_midi_launcher(out, system):
     if system.startswith('win'):
         p = out / 'Запустить Dark Sun (DOSBox, MIDI).bat'
-        p.write_text(windows_script(WINDOWS_LANGUAGE_PRELUDE + '''copy /Y "%GAME%\\SOUND-MIDI.CFG" "%GAME%\\SOUND.CFG" >nul
+        p.write_bytes(windows_script(WINDOWS_LANGUAGE_PRELUDE + '''copy /Y "%GAME%\\SOUND-MIDI.CFG" "%GAME%\\SOUND.CFG" >nul
 if exist "%~dp0DOSBOX\\dosbox.exe" (
-  start "" "%~dp0DOSBOX\\dosbox.exe" -conf "%~dp0DOSBOX\\dosbox-midi.conf" -c "mount c \\"%GAME%\\"" -c "c:" -c "darksun.bat"
+  start "" "%~dp0DOSBOX\\dosbox.exe" -conf "%~dp0DOSBOX\\dosbox-midi.conf" -c "mount c %GAME%" -c "c:" -c "darksun.bat"
   exit /b
 )
 echo В комплекте нет DOSBox Staging для MIDI.
 pause
-'''), encoding='utf-8')
+''').encode('utf-8'))
     else:
         p = out / 'Запустить Dark Sun (DOSBox, MIDI).sh'
         p.write_text(shell_language_prelude() + '''cp "$GAME/SOUND-MIDI.CFG" "$GAME/SOUND.CFG"
@@ -369,7 +373,7 @@ echo "В комплекте нет DOSBox Staging для MIDI."
         p.chmod(0o755)
 
 
-def install(source, dest, dosbox=True, yuant=True, log=print):
+def install(source, dest, dosbox=True, yuant=True, launchers=True, log=print):
     src = Path(source).expanduser()
     out = Path(dest).expanduser()
     if not src.is_dir():
@@ -457,8 +461,9 @@ def install(source, dest, dosbox=True, yuant=True, log=print):
             subprocess.run(['codesign', '--force', '--deep', '--sign', '-', str(app)], check=False)
     else:
         write_language_config(out)
-        log('Создаю ярлыки…')
-        write_launchers(out, dosbox, yuant)
+        if launchers:
+            log('Создаю ярлыки…')
+            write_launchers(out, dosbox, yuant)
     dosbox_installed = dosbox and dosbox_root.is_dir()
     dosbox_note = ('В комплекте свой DOSBox.\n' if dosbox_installed
                    else 'Нужен установленный DOSBox-X или DOSBox.\n')
@@ -551,6 +556,7 @@ def main(argv=None):
     ap.add_argument('--dest')
     ap.add_argument('--no-dosbox', action='store_true')
     ap.add_argument('--no-yuanti', action='store_true')
+    ap.add_argument('--no-launchers', action='store_true')
     ap.add_argument('--gui', action='store_true')
     ap.add_argument('--log', help='write the install log to this file')
     a = ap.parse_args(argv)
@@ -562,11 +568,14 @@ def main(argv=None):
         if a.log:
             handle = open(a.log, 'w', encoding='utf-8')
             def logger(message):
-                print(message)
                 handle.write(message + '\n')
                 handle.flush()
+                try:
+                    print(message)
+                except Exception:
+                    pass
         try:
-            install(a.source, a.dest, not a.no_dosbox, not a.no_yuanti, log=logger)
+            install(a.source, a.dest, not a.no_dosbox, not a.no_yuanti, not a.no_launchers, log=logger)
         except Exception as exc:
             logger('ОШИБКА: ' + str(exc))
             raise SystemExit(1)

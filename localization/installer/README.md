@@ -50,7 +50,7 @@ WinForms и вложенный `PYTHON/python.exe`; системный Python и
 игровых файлов — только движок, патч, установщик и DOSBox.
 
 Версия: **0.99** (`VERSION.txt`); исправленный Windows GUI — 0.99.1.
-Размеры: macOS 168 МБ, Windows 121 МБ, Linux 100 МБ.
+Размеры: macOS ~205 МБ, Windows ~96 МБ, Linux ~101 МБ.
 
 ## macOS
 
@@ -60,26 +60,32 @@ WinForms и вложенный `PYTHON/python.exe`; системный Python и
 
 ## Windows: нативный установщик
 
-`windows.iss` — сценарий **Inno Setup 7**. Он даёт обычный мастер `.exe`:
-выбор папки игры и назначения, галочки DOSBox/yuan-ti, ярлыки, uninstall.
-Python и `py` на машине игрока не нужны: рядом кладётся `PYTHON/` (CPython
+`windows.nsi` — сценарий **NSIS**. Он даёт обычный мастер `.exe`: выбор
+папки игры и назначения, галочки DOSBox/yuan-ti, ярлыки, uninstall. Python и
+`py` на машине игрока не нужны: рядом кладётся `PYTHON/` (CPython
 embeddable), а `install.py` запускается из мастера.
 
-Сборка (Windows или Wine/CrossOver):
+Сборка:
 
 ```bash
-# разложить payload: install.py, PYTHON/, patch/, engine/, DOSBOX/, VERSION.txt
-iscc /Qp windows.iss
-# -> output\DarkSunRU-Setup-<version>.exe
+# payload: install.py, PYTHON/, patch/, engine/, DOSBOX/, SOUND-SB.CFG,
+# SOUND-MIDI.CFG, VERSION.txt; icons/ — рядом со сценарием.
+makensis windows.nsi
+# -> output/DarkSunRU-Setup-<version>.exe
 ```
+
+Ярлыки ведут прямо на `YUANTI\DarkSunEngine.exe` и `DOSBOX\dosbox.exe`;
+`.bat`-обёрток нет. DOSBox монтирует `GAME` как `C:` через `mount c .` из
+рабочего каталога ярлыка, поэтому пробелы в пути не мешают. Uninstall
+удаляет игру, движок, DOSBox, иконки, конфиг и ярлыки.
 
 В Windows-релизе 0.99.1 этот setup проверен под CrossOver: патч применяется,
 хеши пяти файлов совпадают с `manifest.json`, вложенный DOSBox запускается.
 
 ## DOSBox
 
-Ярлыки монтируют `GAME/` как `D:`: DOSBox-X по умолчанию занимает `C:` под
-`~/dos/C`. Звук: Sound Blaster Pro II, порт 220, IRQ 5, DMA 1.
+Ярлыки монтируют `GAME/` как `C:` (`mount c .` из рабочего каталога).
+Звук: Sound Blaster Pro II/SB16, порт 220, IRQ 5, DMA 1.
 
 Установщик копирует папку `DOSBOX/` рядом с собой; ярлык запускает
 вложенный DOSBox Staging, не требуя системного. Лицензия и версия описаны в

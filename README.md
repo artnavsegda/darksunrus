@@ -26,6 +26,7 @@ The repository also holds the tools the engine grew out of:
 - notes on the original executable, `DSUN.EXE`.
 
 The tools also read *Dark Sun: Wake of the Ravager*, and partly *Al-Qadim: The Genie's Curse*.
+DS2's formats and text sources are described in [`docs/ds2-analysis.md`](docs/ds2-analysis.md).
 
 ### Region Node Map
 

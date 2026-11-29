@@ -25,6 +25,10 @@
 - `exe_strings.py` — извлекает NUL-terminated строки из `DSUN.EXE` с файловыми
   смещениями; `--decode <codec.json>` применяет кодек языка (немецкие умлауты).
   Дампы игровых строк лежат в приватном репозитории, `extract/`.
+- `ds2_strings.py` — разбирает `Dark Sun: Wake of the Ravager`: диалоги из
+  `GPL`/`MAS`, `TEXT`/`SPIN`/`MERR`, имена `ALL`, регионы `RNME` и UI
+  `dsun.exe`; пишет JSON по источникам. Корпус DS2 — в приватном
+  `extract/ds2/`, разбор форматов — `docs/ds2-analysis.md`.
 - `spell_names.py` — таблица имён заклинаний в `DSUN.EXE`.
 - `item_names.py` — `NAME 1` в `GPLDATA.GFF`.
 - `name_pools.py` — пулы имён `TEXT` в `RESOURCE.GFF`.

@@ -26,6 +26,7 @@ from pathlib import Path
 # A run of bytes that CP437 draws as glyphs, ended by a NUL. Control bytes
 # (0x00-0x1F, 0x7F) end a string; everything else is a printable code.
 RUN = re.compile(rb"[\x20-\x7e\x80-\xff]{2,}\x00")
+ASCII_RUN = re.compile(rb"[\x20-\x7e]{2,}\x00")
 
 
 def read_codec(path: Path) -> dict[str, str]:
@@ -41,16 +42,18 @@ def decode_text(text: str, codec: dict[str, str]) -> str:
     return "".join(codec.get(c, c) for c in text)
 
 
-def strings_of(data: bytes, minimum: int, encoding: str, letters: bool) -> list[dict]:
+def strings_of(data: bytes, minimum: int, encoding: str, letters: bool, ascii_only: bool = False,
+               letter_count: int = 1) -> list[dict]:
     found: list[dict] = []
-    for match in RUN.finditer(data):
+    pattern = ASCII_RUN if ascii_only else RUN
+    for match in pattern.finditer(data):
         raw = match.group()[:-1]
         if len(raw) < minimum:
             continue
         text = raw.decode(encoding, "replace").strip()
         if len(text) < minimum:
             continue
-        if letters and not any(c.isalpha() for c in text):
+        if letters and sum(c.isalpha() for c in text) < max(1, letter_count):
             continue
         found.append({
             "offset": match.start(),
@@ -81,6 +84,8 @@ def main() -> int:
     parser.add_argument("--range", type=parse_range, help="only offsets START:END, e.g. 0x48b00:0x4c000")
     parser.add_argument("--contains", help="only strings containing this text (case-insensitive)")
     parser.add_argument("--all", action="store_true", help="keep runs without letters (box drawing, symbols)")
+    parser.add_argument("--ascii", action="store_true", help="only ASCII bytes (an English executable; skips code and glyphs)")
+    parser.add_argument("--letters", type=int, default=1, metavar="N", help="at least N letters in a string (default 1)")
     parser.add_argument("--decode", type=Path, metavar="CODEC",
                         help="apply a language codec.json decode map (a font that stores umlauts or Cyrillic as ASCII)")
     args = parser.parse_args()
@@ -89,7 +94,7 @@ def main() -> int:
         raise SystemExit(f"no such file: {args.exe}")
     data = args.exe.read_bytes()
     codec = read_codec(args.decode) if args.decode else {}
-    found = strings_of(data, args.min, args.encoding, letters=not args.all)
+    found = strings_of(data, args.min, args.encoding, letters=not args.all, ascii_only=args.ascii, letter_count=args.letters)
     if codec:
         for item in found:
             item["text"] = decode_text(item["text"], codec)

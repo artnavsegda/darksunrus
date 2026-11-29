@@ -4599,11 +4599,31 @@ public partial class RegionView : Node2D
             }
             byte[] now = _world.Snapshot().Flags;
             int[] changed = [.. Enumerable.Range(0, Math.Min(now.Length, left.Flags.Length)).Where(i => now[i] != left.Flags[i])];
+            string note = "";
             if (changed.Length > 0)
             {
                 int width = _world.Region.Width;
-                problems.Add($"{changed.Length} map cells' flags differ ("
-                    + string.Join(", ", changed.Take(6).Select(i => $"{i % width},{i / width}: {left.Flags[i]}->{now[i]}")) + ")");
+                string where = string.Join(", ", changed.Take(6).Select(i => $"{i % width},{i / width}: {left.Flags[i]}->{now[i]}"));
+                // A region's entry script may change the map itself: the German RGN2A clears
+                // a blocked cell once a global flag set in another region is clear. Load the
+                // region once more: an entry script clears the same cell again, a restore that
+                // lost state keeps differing, and only an unblocking may be the script's.
+                bool unblocked = changed.All(i => (left.Flags[i] & ~now[i]) == (byte)CellFlags.Blocked && (now[i] & ~left.Flags[i]) == 0);
+                ShowRegion(index + 1);
+                AnswerForThePlayer();
+                ShowRegion(index);
+                AnswerForThePlayer();
+                byte[] again = _world.Snapshot().Flags;
+                bool sameAgain = Enumerable.Range(0, Math.Min(again.Length, now.Length)).All(i => again[i] == now[i]);
+                if (unblocked && sameAgain)
+                {
+                    note = $" (its entry script unblocked {changed.Length} cell(s): {where})";
+                }
+                else
+                {
+                    problems.Add($"{changed.Length} map cells' flags differ ({where})"
+                        + (sameAgain ? "" : " and are not the same on another return"));
+                }
             }
             if (gone is not null && _world[gone.Index] is { Hidden: false })
             {
@@ -4632,7 +4652,7 @@ public partial class RegionView : Node2D
             }
             failures += problems.Count > 0 ? 1 : 0;
             GD.Print($"{files[index]}: {doors.Count} doors, {(gone is null ? 0 : 1)} gone, {(killed is null ? 0 : 1)} killed, {(movedTo is null ? 0 : 1)} moved, {clones} cloned: "
-                + (problems.Count == 0 ? "as left" : string.Join("; ", problems)));
+                + (problems.Count == 0 ? "as left" + note : string.Join("; ", problems)));
         }
         GD.Print($"region memory: {files.Count - failures}/{files.Count} regions came back as left");
         GetTree().Quit(failures > 0 ? 1 : 0);

@@ -166,7 +166,9 @@ public partial class ModsView : RetroScreen
         Turn(_ => false);
         var without = State();
         Turn(n => wasOn[n]);
-        bool ok = with == (true, true, true, "Sweet Water") && without == (false, false, false, null);
+        // The name is the game's (a translation changes it): its presence, not its English text, is the check.
+        bool ok = with.Defiling && with.Effect && with.Spell && !string.IsNullOrEmpty(with.Name)
+            && !without.Defiling && !without.Effect && !without.Spell && without.Name is null;
         GD.Print($"  defiling and sweet water: on {with}, off {without}{(ok ? "" : " (problem)")}");
         return ok;
     }
@@ -201,10 +203,13 @@ public partial class ModsView : RetroScreen
         }
         Turn(_ => true);
         string with = State();
+        bool named = numbers.All(n => Session.SpellName(n) is { Length: > 0 });
         Turn(_ => false);
         string without = State();
         Turn(n => wasOn[n]);
-        bool ok = with == string.Join(", ", spells) + "; sandstorms" && without == string.Join(", ", numbers.Select(_ => "-")) + "; clear skies";
+        // Spell names come from the game data, which a translation changes: check that each
+        // number has a name and that the weather is there, not the English spelling.
+        bool ok = named && with.EndsWith("; sandstorms") && without == string.Join(", ", numbers.Select(_ => "-")) + "; clear skies";
         GD.Print($"  effect spells: on {with}; off {without}{(ok ? "" : " (problem)")}");
         return ok;
     }

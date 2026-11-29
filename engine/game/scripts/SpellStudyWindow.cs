@@ -144,12 +144,12 @@ public partial class SpellStudyWindow : RetroScreen
         string said = _magic.Learn(c, spell);
         if (said != "IS LEARNED!")
         {
-            (_line1.Text, _line2.Text) = (Session.SpellName(spell)?.ToUpperInvariant() ?? "", said);
+            (_line1.Text, _line2.Text) = (Session.SpellName(spell)?.ToUpperInvariant() ?? "", Locale.Tr(said));
             return;
         }
         c.SpellsToChoose = Math.Max(0, c.SpellsToChoose - 1);
         _chosen = c.SpellsToChoose == 0;
-        (_line1.Text, _line2.Text) = (Session.SpellName(spell)?.ToUpperInvariant() ?? "", "IS LEARNED!");
+        (_line1.Text, _line2.Text) = (Session.SpellName(spell)?.ToUpperInvariant() ?? "", Locale.Tr("IS LEARNED!"));
         Fill();
     }
 
@@ -186,7 +186,7 @@ public partial class SpellStudyWindow : RetroScreen
         Closed?.Invoke();
     }
 
-    private void Title() => (_line1.Text, _line2.Text) = ("CHOOSE A SPELL,", _name.ToUpperInvariant());
+    private void Title() => (_line1.Text, _line2.Text) = (Locale.Tr("CHOOSE A SPELL,"), _name.ToUpperInvariant());
 
     private void Fill()
     {

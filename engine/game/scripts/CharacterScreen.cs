@@ -1083,7 +1083,7 @@ public partial class CharacterScreen : RetroScreen
             _itemsPage.Window.Button(SellButton)!.TooltipText = Locale.Wrap(Locale.Decode(ItemText.Describe(_world, item, Member, MemberName(_member), SpellName)));
         }
         _itemsPage.Frames.Resting = note ?? (item is null ? StoreText()
-            : $"{ItemText.Name(_world, item)}: " + (holder == _store ? $"{Shop.Price(item)}$" : Shop.Offer(item) > 0 ? $"WORTH {Shop.Offer(item)}$" : "I COULDN'T SELL THAT"));
+            : $"{ItemText.Name(_world, item)}: " + (holder == _store ? $"{Shop.Price(item)}$" : Shop.Offer(item) > 0 ? $"WORTH {Shop.Offer(item)}$" : Locale.Tr("I COULDN'T SELL THAT")));
     }
 
     /// <summary>A party box's picture: the character's map sprite standing, facing forwards.</summary>
@@ -1357,10 +1357,10 @@ public partial class CharacterScreen : RetroScreen
     private string? Refusal(EquipResult r, Item item) => r switch
     {
         EquipResult.Worn => null,
-        EquipResult.WrongClass => $"{MemberName(_member)}'s class can't use {ItemText.Name(_world!, item)}.",
-        EquipResult.WrongRace => $"{MemberName(_member)} can only use weapons.",
-        EquipResult.NotWearable => $"{ItemText.Name(_world!, item)} isn't worn there.",
-        _ => $"No free place to wear {ItemText.Name(_world!, item)}.",
+        EquipResult.WrongClass => Locale.TrFormat("wrong_class", MemberName(_member), ItemText.Name(_world!, item)),
+        EquipResult.WrongRace => Locale.TrFormat("wrong_race", MemberName(_member)),
+        EquipResult.NotWearable => Locale.TrFormat("not_wearable", ItemText.Name(_world!, item)),
+        _ => Locale.TrFormat("no_free_slot", ItemText.Name(_world!, item)),
     };
 
     /// <summary>Wear the picked item in slot <paramref name="slot"/> (taken out of the container first).</summary>

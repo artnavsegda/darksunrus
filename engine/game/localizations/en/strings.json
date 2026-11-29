@@ -280,5 +280,14 @@
   "on_disk": "{0} IS ON DISK",
   "now_class": "{0} IS NOW A {1}",
   "Language": "Language",
-  "The engine's own text; a new language shows after a restart": "The engine's own text; a new language shows after a restart"
+  "The engine's own text; a new language shows after a restart": "The engine's own text; a new language shows after a restart",
+  "THE PARTY RESTS": "THE PARTY RESTS",
+  "CHOOSE A SPELL,": "CHOOSE A SPELL,",
+  "IS LEARNED!": "IS LEARNED!",
+  "I COULDN'T SELL THAT": "I COULDN'T SELL THAT",
+  "wrong_class": "{0}'s class can't use {1}.",
+  "wrong_race": "{0} can only use weapons.",
+  "not_wearable": "{0} isn't worn there.",
+  "no_free_slot": "No free place to wear {0}.",
+  "NOT ENOUGH PSIONIC STRENGTH": "NOT ENOUGH PSIONIC STRENGTH"
 }

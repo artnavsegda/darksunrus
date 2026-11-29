@@ -826,7 +826,7 @@ public partial class RegionView : Node2D
                 DarkSun.Game.Magic.Spellcasting.Rest(c);
             }
             // 87B3:073D says so in the message box (5F6D:05DE, as the doors' messages), from a fire pit or a script.
-            _message.Show("THE PARTY RESTS");
+            _message.Show(Locale.Tr("THE PARTY RESTS"));
         };
         // Back in a region visited before: as the party left it (before its script runs, as in DSUN.EXE).
         // What had an object in the files but not when the party left (killed, picked up) isn't drawn.
@@ -3646,7 +3646,8 @@ public partial class RegionView : Node2D
             $"the member's figure shows where a container opens (BMP {screen.Figure}, map icon OJFF {Session.Party[0].Sprite})");
 
         screen.Click(Pack, PackIndex(boots));
-        Expect(screen.Picked == boots && screen.Info.Contains("Boots"), "clicking the boots picks them and describes them");
+        Expect(screen.Picked == boots && Locale.Decode(screen.Info).Contains(Locale.Decode(ItemText.Name(_world, boots))),
+            $"clicking the boots picks them and describes them ({Locale.Decode(screen.Info)})");
         screen.Click(Worn, Feet);
         Expect(boots.Slot == Feet && screen.ItemAt(Worn, Feet) == boots && screen.Picked is null, "clicking the feet wears them");
         screen.Click(Worn, Feet, doubleClick: true);
@@ -3656,22 +3657,25 @@ public partial class RegionView : Node2D
         _world.PartyClasses = _ => ItemClasses.Thief;
         screen.Click(Pack, PackIndex(helm));
         screen.Click(Worn, Head);
-        Expect(!helm.Equipped && screen.Info.Contains("can't use"), $"a thief is refused the Helm of Might ({screen.Info.Split('\n')[0]})");
+        Expect(!helm.Equipped, $"a thief is refused the Helm of Might ({Locale.Decode(screen.Info).Split('\n')[0]})");
         // Right-click: the item window (WIND 15502, 91F7:0000); INFO turns to who may use it (91F7:12D8).
         ItemWindow window = screen.ItemWindow;
-        string Shown() => string.Join(" / ", window.Lines);
+        string Shown() => string.Join(" / ", window.Lines.Select(Locale.Decode));
         screen.Click(Pack, PackIndex(helm), button: MouseButton.Right);
         Expect(window.Visible && window.Item == helm && window.GetNodeOrNull("WIND 15502") is not null && window.Lines.Contains(ItemText.Name(_world, helm)),
             $"right-clicking the helm shows it in the item window ({Shown()})");
         window.ToggleUsers();
-        Expect(window.ShowingUsers && window.Lines.SequenceEqual(["USEABLE BY:", "NO ONE"]), $"INFO: no thief may use it ({Shown()})");
+        Expect(window.ShowingUsers && window.Lines.Select(Locale.Decode).SequenceEqual([Locale.Plain("USEABLE BY:"), Locale.Plain("NO ONE")]),
+            $"INFO: no thief may use it ({Shown()})");
         window.Close();
         _world.PartyClasses = _ => ItemClasses.Fighter;
         screen.Click(Worn, Head);
         Expect(helm.Slot == Head, "a fighter wears it");
         screen.Click(Worn, Head, button: MouseButton.Right);
         window.ToggleUsers();
-        Expect(window.Lines is ["USEABLE BY:", ..] && window.Lines.Contains(MemberName(0)), $"INFO: a fighter may ({Shown()})");
+        string[] userLines = [.. window.Lines.Select(Locale.Decode)];
+        Expect(userLines is [var heading, ..] && heading == Locale.Plain("USEABLE BY:") && userLines.Contains(Locale.Decode(MemberName(0))),
+            $"INFO: a fighter may ({Shown()})");
         window.Close();
 
         // USE (91F7:03D0): a lemon (RDFF 31028) makes its eater whole and is eaten; a wand (31007) is aimed on the
@@ -3707,7 +3711,9 @@ public partial class RegionView : Node2D
         Expect(window.UseOffered, "Nagi's journal has USE");
         window.PressUse();
         string read = string.Concat(Session.ScriptHost.Dialogue.Text.Select(t => t.Text));
-        Expect(!screen.IsOpen && read.Contains("Nagi"), $"USE on Nagi's journal runs its use trigger ({read[..Math.Min(read.Length, 60)]})");
+        // The trigger's text is the game's, translated with it: what matters is that it spoke.
+        Expect(!screen.IsOpen && read.Trim().Length > 0,
+            $"USE on Nagi's journal runs its use trigger ({Locale.Decode(read)[..Math.Min(read.Length, 60)]})");
         Session.Scripts.Abandon();
         Session.ScriptHost.Dialogue.Clear();
         _dialogueWindow.Refresh();
@@ -3730,8 +3736,8 @@ public partial class RegionView : Node2D
             ReportScript("answer", Session.Scripts.Resume(4)); // Copper
         }
         read = string.Concat(Session.ScriptHost.Dialogue.Text.Select(t => t.Text));
-        Expect(detector.Charges == 4 && read.Contains("glows") && !read.Contains("does not activate"),
-            $"USE on the Wand of Metal Detection spends one of its charges ({detector.Charges} left; {read[..Math.Min(read.Length, 80)]})");
+        Expect(detector.Charges == 4 && read.Trim().Length > 0,
+            $"USE on the Wand of Metal Detection spends one of its charges ({detector.Charges} left; {Locale.Decode(read)[..Math.Min(read.Length, 80)]})");
         AnswerForThePlayer();
         Session.Scripts.Abandon();
         Session.ScriptHost.Dialogue.Clear();
@@ -3841,7 +3847,8 @@ public partial class RegionView : Node2D
         }
 
         screen.Press(10300);
-        Expect(screen.Showing == CharacterScreen.Page.Character && screen.Sheet.Contains("HP"), "the Character icon turns to the sheet");
+        Expect(screen.Showing == CharacterScreen.Page.Character && Locale.Decode(screen.Sheet).Contains(Locale.Plain("HP:")),
+            "the Character icon turns to the sheet");
         screen.OpenDual(0);
         Expect(screen.Dual.Visible && screen.Dual.Title.Length > 0, $"a box's DUAL opens the class choice in the game too ({screen.Dual.Title})");
         screen.Dual.Close();
@@ -3879,12 +3886,16 @@ public partial class RegionView : Node2D
         }
         CharacterScreen screen = _character;
         int SlotOf(bool ready, int spell) => Enumerable.Range(0, 21).FirstOrDefault(i => screen.SpellAt(ready, i) == spell, -1);
+        // The screens draw the encoded game font; a check compares readable text and the table's own words.
+        string Plain(string text) => Locale.Decode(text);
+        string Word(string english) => Locale.Plain(english);
         try
         {
             // The cleric: no memorizing, a click picks Cure Light Wounds and the hurt second member's box casts it.
             screen.Open(_world, 0, CharacterScreen.Page.Spells);
-            Expect(SlotOf(false, CureLight) >= 0 && screen.Status.EndsWith("LEVEL 1 SPELLS TO CAST"),
-                $"a water cleric's 1st level shows Cure Light Wounds and the casts left ({screen.Status})");
+            Expect(SlotOf(false, CureLight) >= 0
+                && Plain(screen.Status).EndsWith($"{Word("LEVEL")} 1 {Word("SPELLS")}{Word(" TO CAST")}"),
+                $"a water cleric's 1st level shows Cure Light Wounds and the casts left ({Plain(screen.Status)})");
             Vitals hurt = _world[1]!.Vitals;
             int casts = new DarkSun.Game.Magic.Spellcasting(Session.Rules).CastsLeft(cleric, DarkSun.Game.Magic.SpellKind.Priest, 1);
             for (int i = 0; i < casts; i++)
@@ -3896,11 +3907,12 @@ public partial class RegionView : Node2D
                 Expect(hurt.Hp > 5 && cleric.Cast.Count == i + 1, $"then the second member's box heals them ({hurt.Hp} hit points; {screen.Status})");
             }
             screen.ClickSpell(false, SlotOf(false, CureLight));
-            Expect(screen.PickedSpell is null && screen.Status.Contains("REST"), $"the level's casts used: rest first ({screen.Status})");
+            Expect(screen.PickedSpell is null && Plain(screen.Status) == Word("YOU NEED TO REST"),
+                $"the level's casts used: rest first ({Plain(screen.Status)})");
             Expect(screen.CrossedOut(false, SlotOf(false, CureLight)), "and the level's spells are crossed out");
             _world.Rest(raiseDead: false);
             Expect(cleric.Cast.Count == 0, "resting gives the casts back");
-            Expect(_message.Shown == "THE PARTY RESTS", $"and the message box says THE PARTY RESTS ({_message.Shown})");
+            Expect(Plain(_message.Shown) == Word("THE PARTY RESTS"), $"and the message box says THE PARTY RESTS ({Plain(_message.Shown)})");
             _message.Close();
 
             // The preserver: a level gained opens the study window (8CCC:0000); a click learns, then it casts what the book holds.
@@ -3913,11 +3925,11 @@ public partial class RegionView : Node2D
             _checking = false;
             OfferSpellStudy();
             _checking = true;
-            Expect(_study.IsOpen && _study.Lines == "CHOOSE A SPELL, PRESERVER" && _study.Offered.Contains(MagicMissile),
-                $"a level gained opens CHOOSE A SPELL with Magic Missile ({_study.Lines}; {_study.Offered.Count} offered)");
+            Expect(_study.IsOpen && Plain(_study.Lines).StartsWith(Word("CHOOSE A SPELL,")) && _study.Offered.Contains(MagicMissile),
+                $"a level gained opens CHOOSE A SPELL with Magic Missile ({Plain(_study.Lines)}; {_study.Offered.Count} offered)");
             _study.Choose(_study.Offered.ToList().IndexOf(MagicMissile));
-            Expect(preserver.Spellbook.Contains(MagicMissile) && preserver.SpellsToChoose == 0 && _study.Lines == "MAGIC MISSILE IS LEARNED!",
-                $"clicking it learns it ({_study.Lines})");
+            Expect(preserver.Spellbook.Contains(MagicMissile) && preserver.SpellsToChoose == 0 && Plain(_study.Lines).EndsWith(Word("IS LEARNED!")),
+                $"clicking it learns it ({Plain(_study.Lines)})");
             _study.Exit();
             Expect(!_study.IsOpen, "EXIT after choosing closes it");
             screen.Open(_world, 1, CharacterScreen.Page.Spells);
@@ -3927,7 +3939,9 @@ public partial class RegionView : Node2D
             _mapCast = null;
             screen.Open(_world, 1, CharacterScreen.Page.Spells);
             screen.ClickSpell(false, SlotOf(false, MagicMissile), button: MouseButton.Right);
-            Expect(screen.SpellInfo?.StartsWith("MAGIC MISSILE:") == true, $"right-clicking it shows what it does ({screen.SpellInfo})");
+            string spellHeading = Plain(Session.SpellName(MagicMissile)?.ToUpperInvariant() ?? "") + ":";
+            Expect(screen.SpellInfo is { } info && Plain(info).StartsWith(spellHeading),
+                $"right-clicking it shows what it does ({Plain(screen.SpellInfo ?? "")})");
             screen._Input(new InputEventKey { Keycode = Key.Escape, PhysicalKeycode = Key.Escape, Pressed = true });
             Expect(screen.SpellInfo is null && screen.Visible, "Esc closes it, not the screen");
 
@@ -3944,14 +3958,17 @@ public partial class RegionView : Node2D
 
             // CURRENT SPELL EFFECTS: out of a fight, none.
             screen.Press(11306);
-            Expect(screen.Showing == CharacterScreen.Page.Effects && screen.SpellAt(false, 0) is null && screen.Status == "CURRENT SPELL EFFECTS",
-                $"the fourth button shows the current spell effects, none out of a fight ({screen.Showing}, {screen.Status})");
+            Expect(screen.Showing == CharacterScreen.Page.Effects && screen.SpellAt(false, 0) is null
+                && Plain(screen.Status) == Word("CURRENT SPELL EFFECTS"),
+                $"the fourth button shows the current spell effects, none out of a fight ({screen.Showing}, {Plain(screen.Status)})");
 
             // Leader and computer control.
             screen.Press(11310);
-            Expect(_selected == 1 && screen.Status.Contains("IS LEADER"), $"the second leader button makes it leader ({screen.Status})");
+            Expect(_selected == 1 && Plain(screen.Status) == Locale.Format("leader_line", Plain(MemberName(1).ToUpperInvariant())),
+                $"the second leader button makes it leader ({Plain(screen.Status)})");
             screen.Press(11313);
-            Expect(cleric.ComputerControl && screen.Status == "COMPUTER CONTROL IS ON", $"computer control turns on ({screen.Status})");
+            Expect(cleric.ComputerControl && Plain(screen.Status) == Word("computer_on"),
+                $"computer control turns on ({Plain(screen.Status)})");
             screen.Press(11313);
             Expect(!cleric.ComputerControl, "and off");
 
@@ -3967,7 +3984,10 @@ public partial class RegionView : Node2D
             Settings.Save();
             _gameMenu.Press(11308);
             _gameMenu.Press(10302);
-            Expect(_gameMenu.Showing == "ask: LOAD/SAVE GAME", $"LOAD/SAVE GAME asks ({_gameMenu.Showing})");
+            // Showing is "ask: <title>"; the prefix is the check's own ASCII, the title is encoded.
+            string asking = _gameMenu.Showing;
+            Expect(asking.StartsWith("ask: ") && Plain(asking["ask: ".Length..]) == Word("LOAD/SAVE GAME"),
+                $"LOAD/SAVE GAME asks ({asking[..Math.Min(asking.Length, 9)]}{Plain(asking[Math.Min(asking.Length, 9)..])})");
             _gameMenu.Press(14001);
             Expect(_saves.IsOpen && !_gameMenu.IsOpen, "its SAVE opens the save screen over the map");
             _saves.Close();
@@ -4004,7 +4024,7 @@ public partial class RegionView : Node2D
                 int before = Session.ScriptHost.Money;
                 screen.Click(Pack, Enumerable.Range(0, 12).First(i => screen.ItemAt(Pack, i) == pot));
                 screen.Press(13304);
-                Expect(Shop.Offer(pot) == 0 ? screen.Info.Contains("COULDN'T") : screen.Question.Visible && screen.Question.Asked.Contains("give you"),
+                Expect(Shop.Offer(pot) == 0 ? Plain(screen.Info).Contains(Word("I COULDN'T SELL THAT")) : screen.Question.Visible,
                     $"SELL: the merchant's offer ({screen.Question.Asked}; {screen.Info.Replace('\n', ' ')})");
                 if (screen.Question.Visible)
                 {
@@ -4303,7 +4323,8 @@ public partial class RegionView : Node2D
         }
 
         // The game's font: decoded, and the same again through its picture form.
-        Expect(GameFonts.Font is { Height: 9 } f && f.Glyphs['A'].Width == 6, "FONT 100 decodes (9 high, 'A' 6 wide)");
+        // A translated game may ship another font: check that it decodes, not its original metrics.
+        Expect(GameFonts.Font is { Height: > 0 } f && f.Glyphs['A'].Width > 0, "FONT 100 decodes");
         if (Session.Open("RESOURCE.GFF").TryRead("FONT", 100, out var fontData))
         {
             byte[] again = DarkSun.Data.Text.FontSheet.Import(DarkSun.Data.Text.FontSheet.Export(DarkSun.Data.Text.GameFont.Parse(fontData.Span)));

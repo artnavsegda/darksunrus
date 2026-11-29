@@ -289,7 +289,7 @@ public partial class CharacterScreen
         {
             Fill([], []);
             _choiceButton.Visible = false;
-            _status.Text = "INACTIVE CHARACTER";
+            _status.Text = Locale.Tr("INACTIVE CHARACTER");
             return;
         }
         switch (_page)
@@ -302,7 +302,7 @@ public partial class CharacterScreen
                 break;
             default:
                 Fill([.. EffectsOf(_member).Distinct()], []);
-                _status.Text = "CURRENT SPELL EFFECTS";
+                _status.Text = Locale.Tr("CURRENT SPELL EFFECTS");
                 break;
         }
     }
@@ -419,7 +419,7 @@ public partial class CharacterScreen
         if (!FitToCast || (power ? _magic.Psp(c) < Session.Rules.PowerCost : !_magic.CanCast(c, n)))
         {
             _pickedSpell = null;
-            message = power ? "NOT ENOUGH PSIONIC STRENGTH" : "YOU NEED TO REST";
+            message = Locale.Tr(power ? "NOT ENOUGH PSIONIC STRENGTH" : "YOU NEED TO REST");
         }
         else if (AimsOnMap(n))
         {
@@ -522,7 +522,7 @@ public partial class CharacterScreen
         RefreshMagic();
         if (_pickedSpell is null)
         {
-            _status.Text = refused ?? (power ? "NOT ENOUGH PSIONIC STRENGTH" : "YOU NEED TO REST");
+            _status.Text = refused ?? Locale.Tr(power ? "NOT ENOUGH PSIONIC STRENGTH" : "YOU NEED TO REST");
         }
     }
 

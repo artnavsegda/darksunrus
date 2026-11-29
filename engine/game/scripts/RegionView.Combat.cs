@@ -1342,13 +1342,24 @@ public partial class RegionView
         _checking = true;
         var problems = new List<string>();
         bool called = false, announced = false;
+        string first = "";
         void Step()
         {
             _Process(1.0 / ScmdAnimator.TicksPerSecond);
             string text = string.Concat(Session.ScriptHost.Dialogue.Text.Select(t => t.Text));
-            // The Russian font encodes Cyrillic as Latin glyph codes ("Dmaejatpr@" is "Гладиаторы").
-            called |= text.Contains("Gladiators: Step forward") || text.Contains("Dmaejatpr@");
-            announced |= text.Contains("Citizens of Draj!") || text.Contains("Draheaof Era/!");
+            // The announcements are translated with the game, so their words can't be matched:
+            // the first text calls the party, and a later, different one is the gate's announcement.
+            if (text.Trim().Length > 0)
+            {
+                if (!called)
+                {
+                    (called, first) = (true, text);
+                }
+                else if (text != first)
+                {
+                    announced = true;
+                }
+            }
             if (Session.ScriptHost.Dialogue.Prompt is GplContinuePrompt)
             {
                 ReportScript("read announcement", Session.Scripts.Resume());
@@ -1461,7 +1472,9 @@ public partial class RegionView
         void Step()
         {
             _Process(1.0 / ScmdAnimator.TicksPerSecond);
-            announced |= string.Concat(Session.ScriptHost.Dialogue.Text.Select(t => t.Text)).Contains("Citizens of Draj!");
+            // The announcement is translated with the game: any text from the gate script
+            // means it spoke. Whether it worked is checked by the monsters coming in.
+            announced |= Session.ScriptHost.Dialogue.Text.Count > 0;
             if (Session.ScriptHost.Dialogue.Prompt is GplContinuePrompt)
             {
                 ReportScript("read announcement", Session.Scripts.Resume());

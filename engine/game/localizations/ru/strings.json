@@ -280,5 +280,14 @@
   "on_disk": "{0} НА ДИСКЕ",
   "now_class": "{0} ТЕПЕРЬ {1}",
   "Language": "Язык",
-  "The engine's own text; a new language shows after a restart": "Текст самого движка; новый язык — после перезапуска"
+  "The engine's own text; a new language shows after a restart": "Текст самого движка; новый язык — после перезапуска",
+  "THE PARTY RESTS": "ОТРЯД ОТДЫХАЕТ",
+  "CHOOSE A SPELL,": "ВЫБЕРИТЕ ЗАКЛИНАНИЕ,",
+  "IS LEARNED!": "ИЗУЧЕНО!",
+  "I COULDN'T SELL THAT": "Я НЕ МОГУ ЭТО ПРОДАТЬ",
+  "wrong_class": "{0}: класс не может использовать {1}.",
+  "wrong_race": "{0} может использовать только оружие.",
+  "not_wearable": "{0} сюда не надевается.",
+  "no_free_slot": "Нет свободного места для {0}.",
+  "NOT ENOUGH PSIONIC STRENGTH": "НЕДОСТАТОЧНО ПСИХИЧЕСКИХ СИЛ"
 }

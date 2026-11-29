@@ -280,5 +280,14 @@
   "on_disk": "{0} IST AUF DISK",
   "now_class": "{0} IST JETZT {1}",
   "Language": "Sprache",
-  "The engine's own text; a new language shows after a restart": "Die Textsprache des Programms; nach einem Neustart"
+  "The engine's own text; a new language shows after a restart": "Die Textsprache des Programms; nach einem Neustart",
+  "THE PARTY RESTS": "DIE GRUPPE RASTET",
+  "CHOOSE A SPELL,": "WÄHLE EINEN ZAUBER,",
+  "IS LEARNED!": "IST GELERNT!",
+  "I COULDN'T SELL THAT": "DAS KANN ICH NICHT VERKAUFEN",
+  "wrong_class": "{0}: die Klasse kann {1} nicht benutzen.",
+  "wrong_race": "{0} kann nur Waffen benutzen.",
+  "not_wearable": "{0} wird dort nicht getragen.",
+  "no_free_slot": "Kein freier Platz für {0}.",
+  "NOT ENOUGH PSIONIC STRENGTH": "NICHT GENUG PSIONISCHE KRAFT"
 }

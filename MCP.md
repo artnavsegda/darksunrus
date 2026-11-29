@@ -4,6 +4,38 @@
 `engine/game/addons/godot_mcp` + сервер `gamedev-mcp-server`. Он даёт
 RQL-запросы к сцене, `csharp-exec`, `game-run` и скриншоты редактора/камер.
 
+## 0. OpenCode Code Mode — как вызывать MCP
+
+В OpenCode эти инструменты доступны **только внутри `execute`**, не как
+обычные tool-calls:
+
+```js
+// проверить, видит ли MCP запущенный Godot
+await tools.godot.get_debug_output()
+
+// запустить проект через MCP (projectPath — абсолютный)
+await tools.godot.run_project({ projectPath: "/Users/artnavsegda/Documents/GitHub/darksunrus/engine/game" })
+
+// найти остальные MCP-инструменты
+await search({ query: "godot screenshot scene" })
+```
+
+Важно:
+
+- CLI-запуск `Godot --path engine/game` **не регистрируется** в MCP;
+  `tools.godot.get_debug_output()` на нём отвечает
+  «No active Godot process».
+- Для MCP-дебага используйте `tools.godot.run_project` или редактор,
+  запущенный с `GODOT_MCP_START_SERVER=1` (см. §2).
+- `run_project` не передаёт `--load=auto` и переменные окружения. Игру
+  движок найдёт через стартовый экран, `DARKSUN_DIR`/`[game] directory`
+  или симлинк `dark_sun/`; сейв загружается вручную из меню.
+- Для интерактивного запуска с сейвом удобнее CLI
+  (`-- --load=auto`), но его логи доступны только в терминале/`screencapture`,
+  не через MCP.
+
+Текущий MCP URL: `http://localhost:26316/mcp` (порт зависит от пути проекта).
+
 ## 1. Окружение
 
 ```bash

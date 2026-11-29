@@ -80,11 +80,11 @@ public sealed class QuestionWindow
     /// </summary>
     public void Ask(string title, Vector2? at, params (string Text, Action? Then)[] choices)
     {
-        _title.Text = title;
+        _title.Text = Locale.Tr(title);
         for (int i = 0; i < 3; i++)
         {
             bool there = i < choices.Length;
-            _choices[i].Text = there ? choices[i].Text : "";
+            _choices[i].Text = there ? Locale.Tr(choices[i].Text) : "";
             _choices[i].LabelSettings = GameFonts.Settings(ChoiceInk, shadow: ChoiceShadow);
             _actions[i] = there ? choices[i].Then : null;
             _window.Button(FirstChoice + i)!.Visible = there;

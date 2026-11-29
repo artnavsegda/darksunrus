@@ -1,8 +1,34 @@
 # MEMO — Dark Sun: Shattered Lands, русская локализация
 
-Дата снимка: **28 ноября 2026**. Репозиторий: `artnavsegda/darksunrus`.
+Дата снимка: **29 ноября 2026**. Репозиторий: `artnavsegda/darksunrus`.
 Этот файл — полный контекст для продолжения работы без предыдущей переписки.
 Сначала прочитайте разделы 1–4, затем нужный рабочий раздел.
+
+## 0. Текущее состояние (29 ноября 2026)
+
+- **1.0 выпущен:** https://github.com/artnavsegda/darksunrus/releases/tag/v1.0
+  - Windows: NSIS `DarkSunRU-Setup-1.0.exe`, три ярлыка прямо на exe, без `.bat`;
+  - macOS: `DarkSun-RU-1.0-macos.dmg`, два self-contained `.app` в `/Applications`;
+  - Linux: `DarkSun-RU-1.0-x86_64.AppImage`;
+  - DOS-патчер: `darksun-ru-dos-patch-1.0.zip`;
+  - SHA-256 — в `SHA256SUMS-1.0.txt` релиза.
+- **1.0.1 кандидаты:** `QuestionWindow` не переводил заголовок и пункты меню,
+  поэтому `DROP`/`DUAL` рисовались через русский кодек как «ГРНО/ГУАК».
+  Исправлено в исходниках: `Locale.Tr` для title/choices + переводы `EDIT`,
+  `EDIT NAME`, `PRE-MADE PARTY`. Сборку 1.0.1 запускать только после
+  окончания сбора кандидатов.
+- **Windows installer:** `localization/installer/windows.nsi` (NSIS). Inno
+  Setup удалён. Ярлыки ведут прямо на `YUANTI\DarkSunEngine.exe` и
+  `DOSBOX\dosbox.exe`; DOSBox монтирует `GAME` как `C:` через `mount c .`.
+- **macOS DMG:** собирается `dmgbuild`, фон-инструкция, одна иконка
+  установщика; `Applications`-симлинк и README не кладутся.
+- **MCP:** подробности и точные вызовы — в [`MCP.md`](MCP.md). Главное:
+  CLI-запуск `Godot --path engine/game` не виден MCP
+  (`get_debug_output` → «No active Godot process»); для MCP использовать
+  `tools.godot.run_project` или `--editor` с `GODOT_MCP_START_SERVER=1`.
+- **Правило памяти:** после каждого релиза, крупного фикса или блокера
+  обновлять `MEMO.md` и `MCP.md` и коммитить их. Не держать состояние
+  только в переписке — контекст теряется.
 
 ---
 
@@ -421,6 +447,11 @@ Y Ч  y ч  Z Ш  z ш  % Щ  } щ  [ Ъ  ~ ъ  ] Ы  @ ы  ^ Ь  " ь
 
 ## 11. Установщик
 
+> **С 1.0** Windows собирается **NSIS** (`windows.nsi`), Inno Setup удалён:
+> ярлыки ведут прямо на exe, `.bat` нет. macOS — `dmgbuild` (фон-инструкция,
+> одна иконка, без `Applications`/README). Старое описание Inno ниже
+> оставлено исторически.
+
 `localization/installer/install.py`:
 
 - проверяет SHA-256 пяти файлов;
@@ -447,17 +478,17 @@ DarkSun-RU/
   README-RU.txt
 ```
 
-Ярлыки DOSBox монтируют `GAME/` как `D:`: DOSBox-X по умолчанию занимает
-`C:` под `~/dos/C`. Звук: **Sound Blaster Pro II, порт 220, IRQ 5, DMA 1**.
-IRQ 7 конфликтует с LPT и оставляет цифровые эффекты без звука.
+В 1.0 ярлыки монтируют `GAME/` как `C:`: Windows NSIS — DOSBox `-c "mount c ."` из рабочего каталога ярлыка; macOS/Linux — прямо на `GAME`. Звук: **Sound Blaster Pro II/SB16, порт 220, IRQ 5, DMA 1**. IRQ 7 конфликтует с LPT и оставляет цифровые эффекты без звука.
 
 Готовые архивы:
 
 ```
 ~/Downloads/DarkSun_RU_translation/ship/dist/
-  darksun-ru-installer-macos-0.99.zip     168 МБ
-  darksun-ru-installer-windows-0.99.zip   111 МБ
-  darksun-ru-installer-linux-0.99.zip     100 МБ
+  DarkSunRU-Setup-1.0.exe
+  DarkSun-RU-1.0-macos.dmg
+  DarkSun-RU-1.0-x86_64.AppImage
+  darksun-ru-dos-patch-1.0.zip
+  SHA256SUMS-1.0.txt
 ```
 
 В архивах нет игровых файлов. Каждый несёт DOSBox Staging 0.83.1 под свою

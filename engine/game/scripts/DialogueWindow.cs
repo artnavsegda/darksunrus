@@ -82,6 +82,14 @@ public partial class DialogueWindow : Control
     private int _textCount;
     private int _clears;
 
+    /// <summary>A corpus module's text is Unicode and uses <see cref="UnicodeFonts"/>.</summary>
+    private static bool Unicode => Localizations.ActiveCorpus is not null;
+
+    private static string? UnicodeFontPath => Localizations.ActiveCorpus?.FontPath;
+
+    /// <summary>A UI phrase in the font this window draws with.</summary>
+    private static string Ui(string key) => Unicode ? Locale.Plain(key) : Locale.Get(key);
+
     /// <summary>Resume the paused script with the player's answer.</summary>
     public Action<int>? Answer { get; set; }
 
@@ -197,15 +205,30 @@ public partial class DialogueWindow : Control
         }
         _text.Position = box.Position;
         _text.Size = box.Size;
-        GameFonts.Use(_text, colour, "normal_font", "italics_font", "bold_font");
+        if (Unicode && UnicodeFonts.Use(_text, colour, UnicodeFonts.Size, UnicodeFontPath,
+                "normal_font", "italics_font", "bold_font"))
+        {
+            _text.AddThemeColorOverride("default_color", colour);
+        }
+        else
+        {
+            GameFonts.Use(_text, colour, "normal_font", "italics_font", "bold_font");
+        }
         _textMode.AddChild(_text);
         _textUp = Wire(_textMode.Button(TextUp), PageBack);
         _textMore = Wire(_textMode.Button(TextMore), NextPage);
 
         // The choice window: the title above its five bars, an option on each.
-        _title.LabelSettings = GameFonts.Settings(Of(TitleColour), shadow: Of(TitleShadow));
+        _title.LabelSettings = Unicode
+            ? UnicodeFonts.Settings(Of(TitleColour), UnicodeFonts.Size, UnicodeFontPath) ?? GameFonts.Settings(Of(TitleColour), shadow: Of(TitleShadow))
+            : GameFonts.Settings(Of(TitleColour), shadow: Of(TitleShadow));
         _menuMode.AddChild(_title);
-        LabelSettings normal = GameFonts.Settings(Of(OptionColour)), lit = GameFonts.Settings(Of(OptionHoverColour));
+        LabelSettings normal = Unicode
+            ? UnicodeFonts.Settings(Of(OptionColour), UnicodeFonts.Size, UnicodeFontPath) ?? GameFonts.Settings(Of(OptionColour))
+            : GameFonts.Settings(Of(OptionColour));
+        LabelSettings lit = Unicode
+            ? UnicodeFonts.Settings(Of(OptionHoverColour), UnicodeFonts.Size, UnicodeFontPath) ?? GameFonts.Settings(Of(OptionHoverColour))
+            : GameFonts.Settings(Of(OptionHoverColour));
         for (int i = 0; i < OptionsShown; i++)
         {
             int slot = i;
@@ -238,7 +261,10 @@ public partial class DialogueWindow : Control
         }
         _input.Position = typed.Position;
         _input.Size = new Vector2(typed.Size.X, 12);
-        GameFonts.Use(_input, colour);
+        if (!Unicode || !UnicodeFonts.Use(_input, colour, UnicodeFonts.Size, UnicodeFontPath))
+        {
+            GameFonts.Use(_input, colour);
+        }
         _input.AddThemeColorOverride("caret_color", colour);
         _input.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
         _input.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
@@ -294,7 +320,7 @@ public partial class DialogueWindow : Control
 
         _choices = _dialogue.Prompt switch
         {
-            GplYesNoPrompt => [(Locale.Get("yes"), 1), (Locale.Get("no"), 0)],
+            GplYesNoPrompt => [(Ui("yes"), 1), (Ui("no"), 0)],
             GplMenuPrompt menu => [.. menu.Options.Select((o, i) => (o.Text.TrimEnd(), i, o.Enabled)).Where(o => o.Enabled).Select(o => (o.Item1, o.i))],
             _ => [],
         };
@@ -312,8 +338,8 @@ public partial class DialogueWindow : Control
         }
         _title.Text = _dialogue.Prompt switch
         {
-            GplYesNoPrompt => Locale.Get("answer_yes_no"),
-            GplMenuPrompt menu => Locale.Upper(menu.Title.Trim()),
+            GplYesNoPrompt => Ui("answer_yes_no"),
+            GplMenuPrompt menu => Unicode ? menu.Title.Trim().ToUpperInvariant() : Locale.Upper(menu.Title.Trim()),
             _ => "",
         };
         if (_choices.Count == 0 || cleared || _dialogue.Text.Count != _textCount)

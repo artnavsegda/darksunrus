@@ -48,7 +48,9 @@ public static class Session
                 _scripts = new GplMachine(scripts, ScriptHost, fieldTypes, BorlandRandom.FromTime(DateTimeOffset.Now))
                 {
                     Breakpoints = Breakpoints,
-                    TextTransform = (kind, text) => kind == GplStringKind.Raw ? Locale.Encode(text) : text,
+                    TextTransform = (kind, text) => Localizations.ActiveCorpus is not null
+                        ? kind == GplStringKind.Packed ? Locale.Decode(text) : text
+                        : kind == GplStringKind.Raw ? Locale.Encode(text) : text,
                 };
             }
             return _scripts;

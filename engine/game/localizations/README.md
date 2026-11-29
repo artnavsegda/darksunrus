@@ -104,6 +104,11 @@ Keep the author field: it is shown in Options and is the credit.
 `DARKSUN_CORPUS=translation` or `--corpus=translation` selects one without the
 menu; `[ui] corpus` in `user://settings.cfg` saves the choice.
 
+A codec is optional. Any glyph the game's 256-glyph font does not have is
+drawn with the bundled Unicode font (`fonts/NotoSans-Regular.ttf`, SIL OFL).
+A new language can write plain Unicode in `strings.json` and omit `codec.json`;
+the fallback covers scripts the original font never had.
+
 ## Adding a language
 
 ```bash

@@ -19,12 +19,16 @@ public sealed record LocalizationModule(
     bool Default,
     string Author = "",
     string Corpus = "",
-    string Directory = "")
+    string Directory = "",
+    string Font = "")
 {
     public bool HasCorpus => !string.IsNullOrWhiteSpace(Corpus);
 
     /// <summary>The module's game-text source, or "".</summary>
     public string CorpusPath => HasCorpus && Directory.Length > 0 ? $"{Directory}/{Corpus}" : "";
+
+    /// <summary>The module's own Unicode font (for dialogue), or "".</summary>
+    public string FontPath => Font.Length > 0 && Directory.Length > 0 ? $"{Directory}/{Font}" : "";
 
     /// <summary>"Name — Author" for a corpus module, else its name.</summary>
     public string Label => Author.Length > 0 && !string.Equals(Author, Name, StringComparison.OrdinalIgnoreCase)
@@ -168,7 +172,8 @@ public static class Localizations
                         data.Default,
                         data.Author ?? "",
                         data.Corpus ?? "",
-                        moduleDir);
+                        moduleDir,
+                        data.Font ?? "");
                     found.RemoveAll(m => string.Equals(m.Id, module.Id, StringComparison.OrdinalIgnoreCase));
                     found.Add(module);
                 }
@@ -200,5 +205,8 @@ public static class Localizations
 
         [JsonPropertyName("corpus")]
         public string? Corpus { get; set; }
+
+        [JsonPropertyName("font")]
+        public string? Font { get; set; }
     }
 }

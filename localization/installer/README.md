@@ -14,6 +14,9 @@ python3 install.py --gui
 GUI требует Tkinter. На macOS в Python 3.15 из Homebrew его нет; используйте
 `/usr/bin/python3` (3.9.6) или `Install.command`.
 
+На Windows `Install.bat` запускает графический установщик на PowerShell
+WinForms и вложенный `PYTHON/python.exe`; системный Python и `py` не нужны.
+
 ## Как собрать дистрибутив
 
 1. Соберите движок (см. `../../engine/README.md`):
@@ -46,8 +49,8 @@ GUI требует Tkinter. На macOS в Python 3.15 из Homebrew его не�
 установка DOSBox не нужна; см. [`DOSBOX.md`](DOSBOX.md). В архивах нет
 игровых файлов — только движок, патч, установщик и DOSBox.
 
-Версия: **0.99** (`VERSION.txt`). Размеры: macOS 168 МБ, Windows 111 МБ,
-Linux 100 МБ.
+Версия: **0.99** (`VERSION.txt`); исправленный Windows GUI — 0.99.1.
+Размеры: macOS 168 МБ, Windows 121 МБ, Linux 100 МБ.
 
 ## macOS
 

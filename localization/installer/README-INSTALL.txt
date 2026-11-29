@@ -1,15 +1,17 @@
-Dark Sun: Shattered Lands — русский установщик 0.99
+Dark Sun: Shattered Lands — русский установщик
 
 Нужна ваша английская retail/GOG-версия 1.10 (папка с DSUN.EXE, GPLDATA.GFF,
 RESOURCE.GFF, CINE.GFF, SEGOBJEX.GFF). Игра в комплект не входит.
 
 Запуск:
   macOS:   двойной клик по "Install.command"
-  Windows: "Install.bat"
+  Windows: двойной клик по "Install.bat" (графический установщик, Python не нужен)
   Linux:   ./install.sh
 
-Либо из терминала:
+Терминал (macOS/Linux):
   python3 install.py --source "/путь/к/Dark Sun" --dest "/куда/поставить"
+
+Windows: графический установщик сам спросит папки; в комплекте свой Python.
 
 Установщик создаст:
   GAME/    — пропатченная DOS-версия (DOSBox и реальный DOS)

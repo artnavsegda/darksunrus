@@ -1,4 +1,3 @@
 @echo off
 cd /d "%~dp0"
-py install.py --gui
-if errorlevel 1 pause
+start "" powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0Install.ps1"

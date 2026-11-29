@@ -427,6 +427,7 @@ Y Ч  y ч  Z Ш  z ш  % Щ  } щ  [ Ъ  ~ ъ  ] Ы  @ ы  ^ Ь  " ь
 - копирует игру, исключая `DOSBOX/`, `__redist/`, `cloud_saves/`,
   `unins*`, `goglog.ini`, `.pdf`;
 - применяет патч;
+- если рядом с `install.py` есть `DOSBOX/`, копирует его в результат (`--no-dosbox` отключает);
 - копирует `engine/` в `YUANTI/`;
 - создаёт ярлыки:
   - macOS: `Запустить Dark Sun (DOSBox).command`,
@@ -450,16 +451,19 @@ DarkSun-RU/
 `C:` под `~/dos/C`. Звук: **Sound Blaster Pro II, порт 220, IRQ 5, DMA 1**.
 IRQ 7 конфликтует с LPT и оставляет цифровые эффекты без звука.
 
-Готовые архивы (на момент снимка):
+Готовые архивы:
 
 ```
-localization/dist/  (или ~/Downloads/DarkSun_RU_translation/ship/dist/)
-  darksun-ru-installer-macos.zip    128 МБ
-  darksun-ru-installer-windows.zip   74 МБ
-  darksun-ru-installer-linux.zip     64 МБ
+~/Downloads/DarkSun_RU_translation/ship/dist/
+  darksun-ru-installer-macos.zip          130 МБ
+  darksun-ru-installer-windows.zip         75 МБ
+  darksun-ru-installer-linux.zip           66 МБ
+  darksun-ru-installer-windows-dosbox.zip  85 МБ  (DOSBox-X 2026.10.01)
 ```
 
-В архивах нет игровых файлов. Инструкция по упаковке —
+В архивах нет игровых файлов. Полный Windows-архив несёт настроенный
+DOSBox-X (SB Pro II, порт 220, IRQ 5, DMA 1); лицензия и версия —
+`localization/installer/DOSBOX.md`. Инструкция по упаковке —
 `localization/installer/README.md`.
 
 ## 12. yuan-ti

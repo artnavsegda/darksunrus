@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PATCH = ROOT / 'patch'
 ENGINE = ROOT / 'engine'
+DOSBOX = ROOT / 'DOSBOX'
 sys.path.insert(0, str(PATCH))
 from simplediff import apply_patch  # noqa: E402
 
@@ -78,6 +79,15 @@ def patch_game(game):
         print(f'  {name}: ok')
 
 
+def copy_dosbox(dst):
+    """A preconfigured DOSBox next to install.py (optional), for a turnkey bundle."""
+    if not DOSBOX.is_dir():
+        return False
+    dst.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(DOSBOX, dst, dirs_exist_ok=True)
+    return True
+
+
 def copy_engine(dst):
     if not ENGINE.is_dir():
         raise RuntimeError('В комплекте нет папки engine/ для этой платформы.')
@@ -117,7 +127,9 @@ def write_launchers(out, dosbox=True, yuant=True):
         p.write_text('''#!/bin/zsh
 cd "$(dirname "$0")"
 GAME="$PWD/GAME"
-if [ -x "/Applications/dosbox-x.app/Contents/MacOS/dosbox-x" ]; then
+if [ -x "$PWD/DOSBOX/dosbox-x" ]; then
+  exec "$PWD/DOSBOX/dosbox-x" -conf "$PWD/DOSBOX/dosbox-x.conf" -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+elif [ -x "/Applications/dosbox-x.app/Contents/MacOS/dosbox-x" ]; then
   exec "/Applications/dosbox-x.app/Contents/MacOS/dosbox-x" -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
 elif command -v dosbox-x >/dev/null 2>&1; then
   exec dosbox-x -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
@@ -134,6 +146,10 @@ fi
         p.write_text('''@echo off
 cd /d "%~dp0"
 set GAME=%CD%\\GAME
+if exist "%~dp0DOSBOX\\dosbox-x.exe" (
+  start "" "%~dp0DOSBOX\\dosbox-x.exe" -conf "%~dp0DOSBOX\\dosbox-x.conf" -c "mount d \\"%GAME%\\"" -c "d:" -c "darksun.bat"
+  exit /b
+)
 where dosbox-x >nul 2>nul && (start "" dosbox-x -c "mount d \\"%GAME%\\"" -c "d:" -c "darksun.bat" & exit /b)
 where dosbox >nul 2>nul && (start "" dosbox -c "mount d \\"%GAME%\\"" -c "d:" -c "darksun.bat" & exit /b)
 echo Установите DOSBox-X: https://dosbox-x.com/
@@ -144,7 +160,9 @@ pause
         p.write_text('''#!/bin/sh
 cd "$(dirname "$0")"
 GAME="$PWD/GAME"
-if command -v dosbox-x >/dev/null 2>&1; then
+if [ -x "$PWD/DOSBOX/dosbox-x" ]; then
+  exec "$PWD/DOSBOX/dosbox-x" -conf "$PWD/DOSBOX/dosbox-x.conf" -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+elif command -v dosbox-x >/dev/null 2>&1; then
   exec dosbox-x -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
 elif command -v dosbox >/dev/null 2>&1; then
   exec dosbox -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
@@ -172,14 +190,19 @@ def install(source, dest, dosbox=True, yuant=True, log=print):
     if yuant:
         log('Копирую yuan-ti…')
         copy_engine(out / 'YUANTI')
+    if dosbox and copy_dosbox(out / 'DOSBOX'):
+        log('Копирую DOSBox…')
     log('Создаю ярлыки…')
     write_launchers(out, dosbox, yuant)
+    dosbox_note = ('В комплекте свой DOSBox.\n' if (out / 'DOSBOX').is_dir()
+                   else 'Нужен установленный DOSBox-X или DOSBox.\n')
     (out / 'README-RU.txt').write_text(
         'Dark Sun: Shattered Lands — русская версия\n\n'
         'GAME/    — пропатченные файлы DOS-версии (DOSBox и реальный DOS)\n'
         'YUANTI/  — движок yuan-ti с русским интерфейсом\n\n'
         'Запуск DOSBox: ярлык "Запустить Dark Sun (DOSBox)".\n'
-        'Запуск yuan-ti: ярлык "Запустить Dark Sun (yuan-ti)".\n\n'
+        + dosbox_note
+        + 'Запуск yuan-ti: ярлык "Запустить Dark Sun (yuan-ti)".\n\n'
         'Звук в DOSBox: Sound Blaster Pro II, порт 220, IRQ 5, DMA 1.\n',
         encoding='utf-8')
     log('Готово: ' + str(out))

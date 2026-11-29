@@ -49,7 +49,7 @@ WinForms и вложенный `PYTHON/python.exe`; системный Python и
 установка DOSBox не нужна; см. [`DOSBOX.md`](DOSBOX.md). В архивах нет
 игровых файлов — только движок, патч, установщик и DOSBox.
 
-Версия: **0.99** (`VERSION.txt`); исправленный Windows GUI — 0.99.1.
+Версия: **1.0**.
 Размеры: macOS ~205 МБ, Windows ~96 МБ, Linux ~101 МБ.
 
 ## macOS

@@ -9,7 +9,7 @@
 !include "FileFunc.nsh"
 
 !define APP_NAME "Dark Sun: Shattered Lands — Russian"
-!define APP_VERSION "0.99.1"
+!define APP_VERSION "1.0"
 !define APP_EXE "DarkSunRU-Setup-${APP_VERSION}"
 
 Name "${APP_NAME}"

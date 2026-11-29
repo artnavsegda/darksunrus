@@ -72,7 +72,7 @@ _OP_SYMBOLS = {
 
 # String kinds (peeked; only these advance the PC).
 STR_INTRODUCE  = 0x01   # speaker name, no further bytes
-STR_RAW        = 0x02   # bytes until 3, each mapped by gpl 396B
+STR_RAW        = 0x02   # CP866 text, each byte rotated left 2, until decoded 3
 STR_COMPRESSED = 0x05   # 7-bit packed, char 3 ends
 STR_END_CHAR   = 0x03
 STR_MAX        = 0x12B
@@ -264,13 +264,14 @@ class _Decoder:
             return f'"{self._compressed()}"'
         if kind == STR_RAW:
             self.pos += 1
-            out = []
+            out = bytearray()
             while len(out) < STR_MAX:
-                c = (self.byte() << 2) & 0xFF   # gpl 396B
+                b = self.byte()
+                c = ((b << 2) | (b >> 6)) & 0xFF   # rotate left by 2
                 if c == STR_END_CHAR:
                     break
-                out.append(chr(c) if 0x20 <= c <= 0x7E else ' ')
-            return f'"{"".join(out)}"'
+                out.append(c)
+            return f'"{out.decode("cp866", "replace")}"'
         # Unknown kind: the interpreter consumes nothing and reuses its buffer.
         return '<last string>'
 

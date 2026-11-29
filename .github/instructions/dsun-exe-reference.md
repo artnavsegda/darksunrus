@@ -139,7 +139,7 @@ the next byte is an operator (or `E1` inside parentheses).
 * **string** (`2BB7`): kind byte. `5` = 7-bit packed text (8 chars per 7 bytes,
   big-endian bit order, char 3 ends it, max 299 chars, `2C26`). `1` = speaker
   name (`377E:0000` prefix + name of object `3781:0369`), no further bytes.
-  `2` = bytes run through `043D:396B` until 3 (unused in the shipped data).
+  `2` = CP866 text, each byte rotated left by 2 (`396B`), until a decoded `3` (unused in the shipped data).
   A `00` byte right after a string is legal filler (opcode 0 checks `377C:0002`).
 * **objref** (`2FCC`): word id, count byte n, n field bytes. id < 0x8000 = object
   `-id`; `0x8000|n` for n in 25 26 27 28 2B 2C = special objects (`3781:035F–0369`).

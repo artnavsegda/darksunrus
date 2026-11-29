@@ -4327,8 +4327,14 @@ public partial class RegionView : Node2D
         Expect(GameFonts.Font is { Height: > 0 } f && f.Glyphs['A'].Width > 0, "FONT 100 decodes");
         if (Session.Open("RESOURCE.GFF").TryRead("FONT", 100, out var fontData))
         {
-            byte[] again = DarkSun.Data.Text.FontSheet.Import(DarkSun.Data.Text.FontSheet.Export(DarkSun.Data.Text.GameFont.Parse(fontData.Span)));
-            Expect(again.AsSpan().SequenceEqual(fontData.Span), "FONT 100 comes back byte for byte from its picture");
+            // The picture form keeps the glyphs, not the original file's padding and glyph count,
+            // so compare the parsed font: the same height, widths and pixels.
+            var font = DarkSun.Data.Text.GameFont.Parse(fontData.Span);
+            var again = DarkSun.Data.Text.GameFont.Parse(DarkSun.Data.Text.FontSheet.Import(DarkSun.Data.Text.FontSheet.Export(font)));
+            bool same = again.Height == font.Height && Enumerable.Range(0, 256).All(i =>
+                again.Glyphs[i].Width == font.Glyphs[i].Width
+                && again.Glyphs[i].Pixels.AsSpan().SequenceEqual(font.Glyphs[i].Pixels));
+            Expect(same, "FONT 100 comes back from its picture");
         }
 
         // A long text, paged.
@@ -4592,10 +4598,12 @@ public partial class RegionView : Node2D
                 }
             }
             byte[] now = _world.Snapshot().Flags;
-            int differing = Enumerable.Range(0, Math.Min(now.Length, left.Flags.Length)).Count(i => now[i] != left.Flags[i]);
-            if (differing > 0)
+            int[] changed = [.. Enumerable.Range(0, Math.Min(now.Length, left.Flags.Length)).Where(i => now[i] != left.Flags[i])];
+            if (changed.Length > 0)
             {
-                problems.Add($"{differing} map cells' flags differ");
+                int width = _world.Region.Width;
+                problems.Add($"{changed.Length} map cells' flags differ ("
+                    + string.Join(", ", changed.Take(6).Select(i => $"{i % width},{i / width}: {left.Flags[i]}->{now[i]}")) + ")");
             }
             if (gone is not null && _world[gone.Index] is { Hidden: false })
             {

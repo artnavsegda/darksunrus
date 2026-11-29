@@ -17,6 +17,22 @@
   Исправлено в исходниках: `Locale.Tr` для title/choices + переводы `EDIT`,
   `EDIT NAME`, `PRE-MADE PARTY`. Сборку 1.0.1 запускать только после
   окончания сбора кандидатов.
+- **i18n/Unicode (29 ноября):** движок получил альтернативные корпуса
+  локализации (`user://localizations/<id>/` + `GPLDATA.GFF`, автор/название,
+  `Options › Text corpus`, `DARKSUN_CORPUS`/`--corpus`), Unicode-шрифт
+  Noto Sans (OFL) и fallback к игровому `FONT 100`. GPL raw-строки читаются
+  как CP866 с поворотом влево на 2 (`ROL2`). Upstream PR #165 обновлён
+  коммитом `238f277`; фикстуры upstream пока не отправлялись.
+- **STORM TEAM (29 ноября):** разобран DOS-перевод STORM TEAM. Извлечены
+  ассеты и полный корпус GPL/MAS (14 050 строк, 13 313 уникальных),
+  проверены ROL2+CP866, пара `ACF 8`+`BMA 8`, правки EXE. Всё это в
+  `darksunprivate`; в публичный патч/релиз не входит. Подробности — §3a, §12.
+- **Тестовые фикстуры (29 ноября):** `GffBuilder`, синтетический
+  `GPLDATA/RESOURCE/SEGOBJEX`, тесты `FixtureGameTests`, CLI
+  `DarkSun.Fixture` + `DarkSun.ScriptRun` без коммерческих файлов.
+  `make engine-test`: 100 + 463.
+- **Внешние проекты:** OpenDS, DarkSunRE/DarkSunTools, darksun-recompiled,
+  Obsidian Edition — обзор и выводы в §3a.
 - **Windows installer:** `localization/installer/windows.nsi` (NSIS). Inno
   Setup удалён. Ярлыки ведут прямо на `YUANTI\DarkSunEngine.exe` и
   `DOSBOX\dosbox.exe`; DOSBox монтирует `GAME` как `C:` через `mount c .`.
@@ -80,6 +96,11 @@
   `RESOURCE.GFF`, `CINE.GFF`, `SEGOBJEX.GFF`;
 - `poc/history/` — промежуточные `GPLDATA.final3/final4`,
   `CINE.before_intro`, `RESOURCE.before_menu`, `DSUN.EXE.before_spelllabels`;
+- `extract/other-ds1/` — разбор DOS-перевода STORM TEAM: EXE/GFF-строки,
+  `assets/` (CINE/BMA/UI/ICON/FONT/raw), `gpl/` (14 050 строк),
+  `screens/`, `extract.py`, `assets.py`, `make_mod.py`, `install`-скрипты;
+- `poc/final` сейчас содержит гибрид с ассетами STORM TEAM (CINE/UI/ICON) —
+  это **локальный WIP**, публичный патч откатан к 1.0;
 - `SHA256SUMS`, `README.md`.
 
 Приватный репозиторий — источник истины для пересборки патча. Публичный
@@ -117,6 +138,14 @@
 - DOS-патчер `RUPATCH.COM`, проверен в DOSBox-X.
 - yuan-ti: модули локализации `localizations/<lang>/`, портативный `GAME/`,
   экспорт под macOS/Windows/Linux.
+- yuan-ti i18n: альтернативные корпуса (`user://localizations`), `GPLDATA`
+  из корпуса, `Options › Text corpus`, `install_corpus.py`;
+  Unicode-диалоги (Noto Sans, OFL), fallback к `FONT 100`; raw GPL ROL2+CP866.
+- Тестовые фикстуры: `GffBuilder`, `FixtureGame`, `DarkSun.Fixture`,
+  `DarkSun.ScriptRun` без коммерческих файлов; тесты 100 + 463.
+- Разбор STORM TEAM: ассеты, BMA/ACF, полный GPL-корпус, EXE-патчи — в
+  приватном `extract/other-ds1/`.
+- Обзор внешних проектов (§3a): OpenDS, DarkSunRE, darksun-recompiled.
 
 ### В работе / не закрыто
 
@@ -124,10 +153,83 @@
 - Литературная вычитка перевода: первый проход машинный.
 - Остаточная латиница в некоторых служебных строках EXE.
 - Проверка поведения DOS-патчера на FreeDOS/реальном железе (в DOSBox-X ок).
+- Ревью upstream PR #165 (языковые модули + Unicode fallback).
+- Локальная обкатка корпусов/фикстур; решить, нужен ли minigame fixture
+  с картой/UI для Godot-проверок.
+- Редакторы: карт/диалогов/скриптов общей GUI-среды пока нет; см. §3a.
+- STORM TEAM: согласовать использование и кредит; публично ассеты/текст не
+  выкладывать.
 
 ### Заблокировано
 
 - Нет.
+
+## 3a. Внешние проекты и редакторы (29 ноября 2026)
+
+### OpenDS — `VirInvictus/opends`
+
+MIT-набор инструментов и документации по DS1/DS2. На момент обзора — 19
+утилит: `gff-edit`/`gff-cat` (чтение-запись GFF), `gpl-disasm`/`gpl-asm`
+(дизассемблер/реассемблер, 600/600 чанков round-trip), `dialog-extract`
+(диалоги в JSON/HTML), `gpl-text` (правка строк на месте), `font-extract`,
+`image-extract`, `region-render`, `audio-extract`, `xmi2mid`, `atlas`,
+`save-inspect`, `verify-install`, `repro`, `opcode-fuzz`, `ovr-map`,
+`ovr-carve`, `exe-patch`. Есть спецификация GPL VM и каталоги игровых
+данных. GUI-редакторов нет: это CLI/библиотеки. Полезен как эталон форматов,
+GPL и как источник патчей/инструментов.
+
+### DarkSunRE / DarkSunTools — `TimQuester/DarkSunTools`
+
+WPF-редактор ресурсов для Windows x64 (self-contained), версия 1.13.0,
+70 тестов; репозиторий создан 26 октября 2026. Умеет `WIND`/`BUTN`,
+импорт PNG для `ICON/BMP/TILE/WALL/PORT/CBMP` с изменением размеров и
+прозрачностью, авто-импорт `TAG-N.png`/кадров/`.txt`/`.json`, редактор
+`FONT`/глифов, `NAME`/`TEXT`, GPL-документы, проекты и генерацию GFF.
+Это самый близкий к GUI-«конструктору» проект, но в нём нет редактора карт
+(тайлы/стены/объекты/триггеры), графа диалогов и полноценной GPL-IDE.
+
+### darksun-recompiled — `daaki85/darksun-recompiled`
+
+Статическая рекомпиляция `DSUN.EXE` в C с запуском на маленькой эмуляции PC
+(не DOSBox и не переписывание). Репозиторий создан **16 октября 2026**,
+последний push — 29 ноября 2026, ~5 звёзд, релизов нет, прототип. Уже играет
+интро и начало DS1/DS2, включая Obsidian Edition; сохранения сверяются с
+DOSBox. Игровые данные в репозиторий не входят.
+
+Польза для нас: **behavioral oracle** (GPL VM, тайминги, UI, баги), возможный
+нативный тестбенч локализации, читаемый C как дополнительная проекция
+оригинала. Не зависимость и не редактор: проект молодой, может заглохнуть,
+а сгенерированный из игры код — производная, его нельзя тащить в MIT-код.
+
+### Obsidian Edition — `daaki85/darksun-obsidian-edition`
+
+GPLv3-мод и Loader для оригинальной игры: правила, киты, заклинания,
+предметы, боевой лог. Не редактор; полезен как источник проверенных
+поведенческих фактов и баг-каталога.
+
+### Прочие
+
+- `dsoageofheroes` (`libgff`, `soloscuro`, `libsoloscuro`) — глубокая
+  реверс-инженерия GFF/GPL; наши парсеры во многом оттуда.
+- `JohnGlassmyer/dsun_music` — извлечение музыки/картинок/данных, GFF writer
+  policy и PLAN/PLNR.
+- `boazy/ds-editor` — только редактор сохранений.
+- DarkSunOnline/Greg Kennedy — протокол DSO, не редактор.
+- Исторические попытки движка (Dark Sun World, soloscuro, Beamdog-порт)
+  перечислены в README OpenDS.
+
+### Редакторы: что реально закрыто
+
+| Область | Что есть | Чего нет |
+|---|---|---|
+| Карты | `region-render` (PNG/GIF), рендер yuan-ti | визуального редактора тайлов/стен/объектов/триггеров |
+| Диалоги | `dialog-extract`, `gpl-text`, корпусный модуль | графа реплик/условий и редактора веток |
+| Скрипты | `gpl-disasm`/`gpl-asm`, `GplAssembler`, отладчик yuan-ti | GUI-IDE с проектом, сборкой и отладкой |
+| Ресурсы/UI | DarkSunRE: WIND/BUTN, картинки, шрифты, NAME/TEXT | кроссплатформенности и полного покрытия |
+
+Общая «Dark Sun Construction Set» остаётся свободной нишей, но строится не с
+нуля: DarkSunRE — ресурсы/UI, OpenDS — форматы/GPL/карты, yuan-ti — рантайм,
+отладка и рендер.
 
 ## 4. Быстрые команды
 
@@ -182,6 +284,27 @@ make engine-export
 Нужны Godot **4.7.2 .NET** и **.NET 10**. Шаблоны экспорта — в
 `~/Library/Application Support/Godot/export_templates`.
 
+### Прогнать синтетическую фикстуру
+
+```bash
+dotnet run --project engine/tools/DarkSun.Fixture -- /tmp/darksun-fixture
+dotnet run --project engine/tools/DarkSun.ScriptRun -- /tmp/darksun-fixture -v
+```
+
+`GPLDATA.GFF` — 111 байт, `RESOURCE/SEGOBJEX` — по 26; 0 ошибок. Без
+коммерческих файлов.
+
+### Установить альтернативный корпус
+
+```bash
+python3 localization/tools/install_corpus.py \
+  --gff /path/to/GPLDATA.GFF --id translation \
+  --name "Example translation" --author "Translator"
+```
+
+Затем Options › Text corpus → выбрать и перезапустить; либо
+`DARKSUN_CORPUS=translation` / `--corpus=translation`.
+
 ### Запустить отладку с Godot-MCP
 
 ```bash
@@ -202,7 +325,14 @@ export GODOT_MCP_START_SERVER=1
 ## 5. Лицензии и игровые данные
 
 - Код yuan-ti и наши скрипты — MIT (см. `LICENSE`).
+- `engine/game/fonts/NotoSans-Regular.ttf` — Noto Sans, SIL OFL 1.1
+  (`engine/game/fonts/OFL.txt`). Шрифт используется как Unicode fallback.
+- OpenDS — MIT; DarkSunRE/DarkSunTools — см. его LICENSE; darksun-recompiled
+  не публикует игровые данные, но сгенерированный код — производная игры.
 - Игра, тексты, графика, звук принадлежат правообладателям.
+- Ассеты и тексты STORM TEAM — чужая работа. Они лежат только в приватном
+  репозитории; публично не распространять без разрешения. Автор указан на
+  титульном экране: `ПЕРЕВОД: STORM TEAM`.
 - Патч не содержит полных игровых файлов; он применяется только к
   собственной копии игрока.
 - Приватный репозиторий содержит производные данные и извлечённый текст —
@@ -546,6 +676,56 @@ Godot **4.7.2 .NET**, **.NET 10**.
 - `CinematicPlayer.cs` — правки под русские заставки/шрифт.
 - `premade.json`, `project.godot`, `.csproj` — сопутствующие правки.
 
+### Альтернативные корпуса, Unicode и фикстуры
+
+- Модуль локализации может нести целый корпус: `user://localizations/<id>/`
+  с `locale.json` (`name`, `author`, `corpus`, опционально `font`) и
+  `GPLDATA.GFF`. Движок берёт его для GPL/MAS (диалоги, меню, логика), а
+  `RESOURCE.GFF`, карты и звук — из установки/модов. Выбор: Options ›
+  **Text corpus**, `DARKSUN_CORPUS` или `--corpus`; сохраняется в
+  `[ui] corpus`.
+- `localization/tools/install_corpus.py` кладёт собственный `GPLDATA.GFF`
+  игрока в такой модуль. В публичном репозитории нет ни корпуса, ни ассетов.
+- GPL raw-строки (kind 2): CP866, каждый байт повёрнут влево на 2, конец —
+  декодированный `0x03`. `GplDecoder`/`CodePage866` это читают,
+  `GplMachine.TextTransform` отдаёт Unicode в корпусном режиме.
+- `UnicodeFonts` (+ `engine/game/fonts/NotoSans-Regular.ttf`, OFL) рисует
+  корпусные диалоги 8 px; игровой `FONT 100` получает Noto как fallback для
+  глифов вне его 256 знаков. Codec для нового языка не обязателен.
+- `GffBuilder` (Data) пишет минимальный GFF; тесты `GffBuilderTests`,
+  `FixtureGame`/`FixtureGameTests` гоняют MAS 99 и GPL 1 без коммерческих
+  файлов. CLI `DarkSun.Fixture` + `DarkSun.ScriptRun` дают ручной прогон:
+  `GPLDATA.GFF` 111 байт, `RESOURCE/SEGOBJEX` по 26 байт, 0 errors.
+- Upstream PR #165 («UI language modules», `CalvinRodo/yuan-ti`): ветка
+  `localization-modules` от `f61c5bd`, коммиты `cdab9e9` (модули языка) и
+  `238f277` (Noto Sans + fallback). В PR только generic-слой; ни перевода,
+  ни корпуса STORM TEAM, ни наших GFF там нет. Worktree:
+  `/Users/artnavsegda/Documents/GitHub/yuan-ti-upstream`.
+- Публичный патч 1.0 остаётся без гибридных ассетов STORM TEAM; гибрид —
+  только в `darksunprivate/poc/final`.
+
+### STORM TEAM: что найдено (приватно)
+
+- DOS-перевод: CP866, резидентные `RUSFONT.COM`/`RUSKEY.COM`; автор указан
+  на титуле (`ПЕРЕВОД: STORM TEAM`). Не модульный: `DSUN.EXE` и GFF
+  перепакованы, ресурсы не совместимы с нашим патчем файл-в-файл.
+- `CINE.GFF`: `BMP 1–3, 10–11, 14–20` и `BMA 9` — drop-in по кадрам;
+  `BMA 8` — 43 кадра против наших 74, но формат тот же. Работает только в
+  паре с их `ACF 8`: таблица чанков `43/59930 + 42/12241`; без неё движок
+  режет BMA неправильно (`image data is truncated`). Полное интро: 84,5 с,
+  1122 кадра, 0 ошибок.
+- `RESOURCE.GFF`: 38 текстовых `ICON`-плашек, 5 BMP, `FONT 100` CP866;
+  9 пиктограмм 16×16 отличаются случайно, их не берём. Наши `ICON 2048–2051`
+  оставлены.
+- GPL/MAS: kind 2 (`STR_RAW`), CP866, каждый байт ROL2; конец — decoded
+  `0x03`. Извлечено **14 050** строк, **13 313** уникальных (как наш корпус).
+  `gpl_parser`/C# `GplDecoder` исправлены; полный дамп — в
+  `extract/other-ds1/gpl/`.
+- `DSUN.EXE`: in-place, 8 384 изменённых байта, 4 034-байтный пул строк в
+  нулевом кейве `0x51E1C`, правки указателей и `movzx` для CP866; не новый
+  движок и не отдельный загрузчик.
+- Всё это не публикуется: только `darksunprivate`, до разрешения авторов.
+
 Сборка:
 
 ```bash
@@ -577,6 +757,13 @@ make engine-export
   quarantine снимается.
 - yuan-ti: сборки macOS/Windows/Linux экспортированы, портативный `GAME/`
   находится.
+- `make engine-test`: **100** Data + **463** Game, включая `GffBuilder` и
+  `FixtureGame` (MAS 99/GPL 1 без коммерческих файлов).
+- `DarkSun.Fixture` + `DarkSun.ScriptRun`: 1 run, 2 instructions, 0 errors.
+- Корпус STORM TEAM: полное интро с `ACF 8`+`BMA 8` — 84,5 с, 1122 кадра,
+  0 ошибок; диалоги в Unicode-шрифте и с нашим шрифтом.
+- Upstream PR #165: языковые модули + Noto fallback; греческая строка в
+  английских настройках рисуется fallback'ом.
 
 ### Не пройдено / требует внимания
 
@@ -666,6 +853,21 @@ IRQ 7 конфликтует с LPT. Выставьте Sound Blaster Pro II, п
 | `verify_output.py` | сверка вывода |
 | `tmp_b27.py` | вспомогательный прогон |
 
+### i18n, Unicode и фикстуры
+
+| Путь | Назначение |
+|---|---|
+| `engine/game/scripts/Localizations.cs` | модули языка и корпуса, `user://localizations`, author/corpus/font |
+| `engine/game/scripts/UnicodeFonts.cs` | Unicode-шрифт для корпусных диалогов, Noto по умолчанию |
+| `engine/game/fonts/NotoSans-Regular.ttf` + `OFL.txt` | базовый Unicode fallback, SIL OFL |
+| `engine/src/DarkSun.Game/Scripting/GplDecoder.cs` | raw-строки: ROL2 + CP866 |
+| `engine/src/DarkSun.Data/Text/CodePage866.cs` | CP866 → Unicode |
+| `engine/src/DarkSun.Data/Gff/GffBuilder.cs` | синтетический GFF для тестов/фикстур |
+| `engine/tools/DarkSun.Fixture/` | генератор `GPLDATA/RESOURCE/SEGOBJEX` без игры |
+| `engine/tests/.../FixtureGame*.cs` | тесты фикстуры и прогона MAS/GPL |
+| `localization/tools/install_corpus.py` | установка чужого `GPLDATA.GFF` в `user://localizations/<id>/` |
+| `darksunprivate/extract/other-ds1/` | STORM TEAM: ассеты, корпус GPL, скриншоты, скрипты |
+
 ### `localization/patch/`
 
 | Файл | Назначение |
@@ -705,6 +907,22 @@ IRQ 7 конфликтует с LPT. Выставьте Sound Blaster Pro II, п
 - **DOSBox-X: `D:`.** `C:` по умолчанию занят `~/dos/C`.
 - **macOS: снимать quarantine и переподписывать.** Иначе Gatekeeper
   блокирует скачанный `.app`.
+- **Корпус — данные игрока.** Модуль локализации ссылается на собственный
+  `GPLDATA.GFF`; движок не поставляет чужие тексты/ассеты.
+- **GPL raw = ROL2 + CP866.** Kind 2 читается поворотом байта влево на 2 и
+  CP866; ассемблер пока умеет только 7-битные packed-строки.
+- **BMA 8 = пара с ACF 8.** Таблица чанков в ACF задаёт нарезку BMA;
+  подмена только BMA ломает срезы. Пара 43+42 кадра работает.
+- **Unicode-шрифт + fallback.** Noto Sans (OFL) для корпусов и как fallback
+  к `FONT 100`; codec остаётся только для аутентичного легаси-рендера.
+- **Фикстуры локально.** `GffBuilder`/`DarkSun.Fixture` уже покрывают
+  GPL/MAS-тесты; upstream PR для них не отправляли — сначала обкатка.
+- **darksun-recompiled — oracle, не зависимость.** Он полезен для сверки
+  поведения, но проект молодой, а его C — производная игры.
+- **Редакторы — свободная ниша.** Карт/диалогов/скриптов общей GUI-среды
+  нет; DarkSunRE закрывает ресурсы/UI, OpenDS — форматы/GPL.
+- **STORM TEAM — приватно.** Ассеты/текст не публиковать без разрешения;
+  кредит `ПЕРЕВОД: STORM TEAM`; гибридный патч не в релизе.
 - **Приватные данные отдельно.** Извлечённый текст и производные файлы
   не должны попасть в публичный репозиторий.
 
@@ -715,13 +933,20 @@ IRQ 7 конфликтует с LPT. Выставьте Sound Blaster Pro II, п
 2. Проверить macOS `Install.command` после скачивания zip (quarantine,
    подпись, запуск движка двойным кликом).
 3. По результатам тестов исправить `install.py`/ярлыки.
-4. Литературная вычитка: начать с `overflow.tsv`, `report.tsv`, затем
+4. Дождаться ревью upstream PR #165; не смешивать с ним корпуса, фикстуры
+   и Dark Sun-перевод.
+5. Обкатать корпуса/фикстуры локально; решить, нужен ли `minigame` fixture
+   с картой/UI для Godot-проверок.
+6. Решить, делать ли прототип редактора (карты/диалоги/скрипты) на
+   GffBuilder/OpenDS/DarkSunRE; это отдельный проект, не 1.0.1.
+7. STORM TEAM: согласовать использование и кредит; до разрешения ассеты и
+   текст не публиковать, гибридный патч не выпускать.
+8. Литературная вычитка: начать с `overflow.tsv`, `report.tsv`, затем
    плотные диалоги; правки — в `out/slice_XX.tsv`, затем `merge.py`,
    `build_gff.py`, `build_patch.py`, обновить патч.
-5. Почистить остаточную латиницу в EXE, где хватает места; после правок
+9. Почистить остаточную латиницу в EXE, где хватает места; после правок
    пересобрать `DSUN.EXE.json` и `DSUN.EDT`.
-6. При желании — CRC32 в DOS-патчер для защиты от другой ревизии.
-7. Обновить релизные zip и документацию.
+10. При желании — CRC32 в DOS-патчер и обновление релизных zip.
 
 ## 19. Если что-то потерялось
 
@@ -732,6 +957,12 @@ IRQ 7 конфликтует с LPT. Выставьте Sound Blaster Pro II, п
   в `~/dosbox/DarkSunRU_poc/`).
 - Исходные zip → `~/Downloads/DarkSun_RU_translation/ship/dist/`.
 - Движок → `engine/`; старые сборки → `yuan-ti-ru-release/build/`.
+- STORM TEAM (ассеты, GPL-корпус, скриншоты, скрипты) →
+  `darksunprivate/extract/other-ds1/`.
+- Upstream PR #165 → worktree `/Users/artnavsegda/Documents/GitHub/yuan-ti-upstream`,
+  ветка `localization-modules`; не путать с `darksunrus`.
+- Внешние проекты → `VirInvictus/opends`, `TimQuester/DarkSunTools`
+  (DarkSunRE), `daaki85/darksun-recompiled`, `daaki85/darksun-obsidian-edition`.
 
 Если приватный репозиторий недоступен, патч всё равно можно применять:
 `localization/patch/` самодостаточен. Для пересборки нужны чистая игра и

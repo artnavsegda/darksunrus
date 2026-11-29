@@ -29,6 +29,12 @@
   `GPL`/`MAS`, `TEXT`/`SPIN`/`MERR`, имена `ALL`, регионы `RNME` и UI
   `dsun.exe`; пишет JSON по источникам. Корпус DS2 — в приватном
   `extract/ds2/`, разбор форматов — `docs/ds2-analysis.md`.
+- `ds2_corpus.py` — собирает из `extract/ds2/` корпус перевода (`units.tsv`,
+  `strings_all.*`, слайсы по контексту), проверяет переводы и сливает их
+  обратно; рабочие данные — в приватном `translation/ds2/`.
+- `ru_transform.rs` — исходник Rust-хелпера для `build_gff.py`: заменяет
+  строки в дизассемблированном чанке и пересчитывает абсолютные ссылки
+  (собирается в дереве OpenDS).
 - `spell_names.py` — таблица имён заклинаний в `DSUN.EXE`.
 - `item_names.py` — `NAME 1` в `GPLDATA.GFF`.
 - `name_pools.py` — пулы имён `TEXT` в `RESOURCE.GFF`.

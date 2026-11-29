@@ -703,3 +703,21 @@ IRQ 7 конфликтует с LPT. Выставьте Sound Blaster Pro II, п
 `localization/patch/` самодостаточен. Для пересборки нужны чистая игра и
 пропатченная копия; без `poc/final` восстановить её из одних скриптов
 нельзя — часть правок EXE делалась вручную.
+
+## 20. DS2: preliminary
+
+- Разбор форматов: `docs/ds2-analysis.md` (публично).
+- Извлечение: `localization/tools/ds2_strings.py`; корпус — в приватном
+  `extract/ds2/` (floppy-версия, сентябрь 1994).
+- Корпус перевода: приватный `translation/ds2/` — 15 482 строки, 858 509
+  символов, 54 слайса; перевод не начат, `out/slice_XX.tsv` пустые.
+- Пайплайн: `localization/tools/ds2_corpus.py` (`build`, `validate`, `merge`);
+  правила — `translation/ds2/TRANSLATION_GUIDE.md`, термины —
+  `translation/ds2/glossary.tsv`.
+- DS2 в C#-движке пока не запускается: нужны `OBJEX.GFF`, `RESFLOP.GFF`,
+  `MAP `, DS2-сейвы и флики. Python-тулкит читает GFF/регионы/картинки
+  частично.
+- Открытые вопросы: сопоставление имён предметов (`TEXT 1000` ↔ RDFF ↔
+  `ITEMS.BIN`), динамические `ENTRY(text=<name>)`, эвристический диапазон UI
+  в `dsun.exe`, отсутствие `GPLX`.
+

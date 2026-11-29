@@ -150,6 +150,7 @@ def script_text(root: Path) -> tuple[list[dict], list[dict]]:
         tag = d.tag.strip()
         lines = gpl_parser.disassemble_gpl(gff.get_resource_data(d.tag, d.number), field_types)
         run: list[tuple[int, str]] = []
+        menu_index = 0
 
         def flush() -> None:
             if not run:
@@ -169,11 +170,13 @@ def script_text(root: Path) -> tuple[list[dict], list[dict]]:
             flush()
             match = ENTRY.search(text)
             if match:
-                menus.append({"id": f"{tag}:{d.number}:{line['addr']:04X}", "script": f"{tag} {d.number}",
+                # ENTRY lines carry no address of their own; their order is the identity.
+                menus.append({"id": f"menu:{tag}:{d.number}:{menu_index:04d}", "script": f"{tag} {d.number}",
                               "addr": line["addr"], "text": match.group(1)})
+                menu_index += 1
             match = STRING_COPY.match(text)
             if match:
-                menus.append({"id": f"{tag}:{d.number}:{line['addr']:04X}", "script": f"{tag} {d.number}",
+                menus.append({"id": f"string:{tag}:{d.number}:{line['addr']:04X}", "script": f"{tag} {d.number}",
                               "addr": line["addr"], "text": match.group(1), "kind": "string_copy"})
         flush()
     return dialogue, menus

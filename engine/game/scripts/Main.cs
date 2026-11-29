@@ -33,6 +33,7 @@ public partial class Main : Control
         BuildUi();
         GameInstall? install = Session.Install
             ?? GameInstall.Locate([LoadConfiguredDirectory(), PortableDirectory(), DevelopmentDirectory()]);
+        install = InLanguage(install, Locale.Language);
         string[] args = OS.GetCmdlineUserArgs();
 
         if (args.Contains("--check-help"))
@@ -254,6 +255,13 @@ public partial class Main : Control
             GetTree().Quit(install is null ? 1 : 0);
             return;
         }
+        if (args.Contains("--check-language"))
+        {
+            GD.Print($"language {Locale.Language}, saved '{Settings.Language}', env '{System.Environment.GetEnvironmentVariable("DARKSUN_LANG")}', "
+                + $"args '{string.Join(' ', args)}', game '{install?.Directory}'");
+            GetTree().Quit();
+            return;
+        }
         if (args.Contains("--check-defiling"))
         {
             // For this run (not saved): the mods the check is about.
@@ -473,6 +481,33 @@ public partial class Main : Control
         config.Load(SettingsPath);
         config.SetValue("game", "directory", directory);
         config.Save(SettingsPath);
+    }
+
+    /// <summary>
+    /// The same install in the chosen language's folder: the installer ships the
+    /// original English files in <c>GAME-EN</c> beside the Russian <c>GAME</c>.
+    /// </summary>
+    private static GameInstall? InLanguage(GameInstall? install, string language)
+    {
+        if (install is null)
+        {
+            return null;
+        }
+        string? parent = Path.GetDirectoryName(install.Directory);
+        string? wanted = language == "en" ? "GAME-EN" : "GAME";
+        if (parent is null || wanted is null)
+        {
+            return install;
+        }
+        string candidate = Path.Combine(parent, wanted);
+        if (string.Equals(candidate, install.Directory, StringComparison.OrdinalIgnoreCase)
+            || !Directory.Exists(candidate))
+        {
+            return install;
+        }
+        // Not Locate(): it would put DARKSUN_DIR first again, and that is still
+        // the folder the old process had.
+        return GameInstall.TryOpen(candidate, out _) ?? install;
     }
 
     /// <summary>A game folder shipped beside the engine (the installer's GAME/), for portable builds.</summary>

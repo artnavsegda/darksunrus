@@ -30,6 +30,13 @@ public static class Localizations
 
     public static bool Has(string id) => Get(id) is not null;
 
+    /// <summary>
+    /// The languages the game's text exists in (English and Russian: <c>GAME-EN</c> and
+    /// <c>GAME</c>). Other UI modules, such as German, are not offered: choosing one
+    /// would leave the game's own text in another language.
+    /// </summary>
+    public static bool IsSelectable(string id) => Has(id) && id is "en" or "ru";
+
     /// <summary>The module marked <c>"default": true</c>, else English, else the first one.</summary>
     public static string DefaultId =>
         All.FirstOrDefault(m => m.Default)?.Id
@@ -38,17 +45,20 @@ public static class Localizations
     /// <summary>The name to show for a module (its own name, never translated).</summary>
     public static string NameOf(string id) => Get(id)?.Name ?? id;
 
-    /// <summary>The next module id when stepping through the list; <paramref name="current"/> may be empty (auto).</summary>
+    /// <summary>The next selectable module id when stepping through the list; <paramref name="current"/> may be empty (auto).</summary>
     public static string Next(string current, int step)
     {
-        if (All.Count == 0)
+        List<LocalizationModule> selectable = All.Where(m => IsSelectable(m.Id)).ToList();
+        if (selectable.Count == 0)
         {
             return current;
         }
-        string id = Has(current) ? current : DefaultId;
-        int index = All.ToList().FindIndex(m => m.Id == id);
-        index = (index + step + All.Count) % All.Count;
-        return All[index].Id;
+        string id = selectable.Any(m => m.Id == current) ? current
+            : selectable.Any(m => m.Id == DefaultId) ? DefaultId
+            : selectable[0].Id;
+        int index = selectable.FindIndex(m => m.Id == id);
+        index = (index + step + selectable.Count) % selectable.Count;
+        return selectable[index].Id;
     }
 
     private static List<LocalizationModule> Scan()

@@ -86,18 +86,21 @@ public static class Locale
     /// <summary>Upper-case for the current language; encoded game-font text must not be ASCII-uppercased.</summary>
     public static string Upper(string text) => Codec.IsIdentity ? text.ToUpperInvariant() : text;
 
-    /// <summary><c>DARKSUN_LANG</c>, then the saved choice, then the module marked default.</summary>
+    /// <summary><c>--language=</c> or <c>DARKSUN_LANG</c>, then the saved choice, then the module marked default.</summary>
     private static string ResolveLanguage()
     {
-        string? asked = System.Environment.GetEnvironmentVariable("DARKSUN_LANG");
-        if (!string.IsNullOrWhiteSpace(asked) && Localizations.Has(asked))
+        // The restart passes --language=; an inherited DARKSUN_LANG would still
+        // name the old language, so the explicit flag comes first.
+        string? asked = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--language=", StringComparison.Ordinal))?["--language=".Length..]
+            ?? System.Environment.GetEnvironmentVariable("DARKSUN_LANG");
+        if (!string.IsNullOrWhiteSpace(asked) && Localizations.IsSelectable(asked))
         {
             return asked.ToLowerInvariant();
         }
         try
         {
             string saved = Settings.Language;
-            if (!string.IsNullOrWhiteSpace(saved) && Localizations.Has(saved))
+            if (!string.IsNullOrWhiteSpace(saved) && Localizations.IsSelectable(saved))
             {
                 return saved.ToLowerInvariant();
             }

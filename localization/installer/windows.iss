@@ -44,19 +44,24 @@ Source: "payload\PYTHON\*"; DestDir: "{tmp}\DarkSunRU\PYTHON"; Flags: recursesub
 Source: "payload\patch\*"; DestDir: "{tmp}\DarkSunRU\patch"; Flags: recursesubdirs createallsubdirs deleteafterinstall
 Source: "payload\engine\*"; DestDir: "{tmp}\DarkSunRU\engine"; Flags: recursesubdirs createallsubdirs deleteafterinstall
 Source: "payload\DOSBOX\*"; DestDir: "{tmp}\DarkSunRU\DOSBOX"; Flags: recursesubdirs createallsubdirs deleteafterinstall
-Source: "icons\DarkSunRU.ico"; DestDir: "{tmp}\DarkSunRU"; Flags: deleteafterinstall
+Source: "icons\*.ico"; DestDir: "{tmp}\DarkSunRU"; Flags: deleteafterinstall
 
 [Icons]
-Name: "{group}\Dark Sun (yuan-ti)"; Filename: "{app}\Запустить Dark Sun (yuan-ti).bat"; WorkingDir: "{app}"; IconFilename: "{app}\icons\DarkSunRU.ico"; Tasks: yuanti
-Name: "{group}\Dark Sun (DOSBox)"; Filename: "{app}\Запустить Dark Sun (DOSBox).bat"; WorkingDir: "{app}"; IconFilename: "{app}\icons\DarkSunRU.ico"; Tasks: dosbox
+Name: "{group}\Dark Sun (yuan-ti)"; Filename: "{app}\Запустить Dark Sun (yuan-ti).bat"; WorkingDir: "{app}"; IconFilename: "{app}\icons\DarkSunYuanTi.ico"; Tasks: yuanti
+Name: "{group}\Dark Sun (DOSBox, AdLib)"; Filename: "{app}\Запустить Dark Sun (DOSBox).bat"; WorkingDir: "{app}"; IconFilename: "{app}\icons\DarkSunAdLib.ico"; Tasks: dosbox
+Name: "{group}\Dark Sun (DOSBox, SoundFont)"; Filename: "{app}\Запустить Dark Sun (DOSBox, MIDI).bat"; WorkingDir: "{app}"; IconFilename: "{app}\icons\DarkSunSoundFont.ico"; Tasks: dosbox
 Name: "{group}\Удалить Dark Sun"; Filename: "{uninstallexe}"; IconFilename: "{app}\icons\DarkSunRU.ico"
-Name: "{autodesktop}\Dark Sun (yuan-ti)"; Filename: "{app}\Запустить Dark Sun (yuan-ti).bat"; WorkingDir: "{app}"; IconFilename: "{app}\icons\DarkSunRU.ico"; Tasks: yuanti desktopicon
-Name: "{autodesktop}\Dark Sun (DOSBox)"; Filename: "{app}\Запустить Dark Sun (DOSBox).bat"; WorkingDir: "{app}"; IconFilename: "{app}\icons\DarkSunRU.ico"; Tasks: dosbox desktopicon
+Name: "{autodesktop}\Dark Sun (yuan-ti)"; Filename: "{app}\Запустить Dark Sun (yuan-ti).bat"; WorkingDir: "{app}"; IconFilename: "{app}\icons\DarkSunYuanTi.ico"; Tasks: yuanti desktopicon
+Name: "{autodesktop}\Dark Sun (DOSBox, AdLib)"; Filename: "{app}\Запустить Dark Sun (DOSBox).bat"; WorkingDir: "{app}"; IconFilename: "{app}\icons\DarkSunAdLib.ico"; Tasks: dosbox desktopicon
+Name: "{autodesktop}\Dark Sun (DOSBox, SoundFont)"; Filename: "{app}\Запустить Dark Sun (DOSBox, MIDI).bat"; WorkingDir: "{app}"; IconFilename: "{app}\icons\DarkSunSoundFont.ico"; Tasks: dosbox desktopicon
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\GAME"
+Type: filesandordirs; Name: "{app}\GAME-EN"
 Type: filesandordirs; Name: "{app}\YUANTI"
 Type: filesandordirs; Name: "{app}\DOSBOX"
+Type: filesandordirs; Name: "{app}\icons"
+Type: files; Name: "{app}\language.cfg"
 Type: files; Name: "{app}\install.log"
 Type: files; Name: "{app}\README-RU.txt"
 Type: files; Name: "{app}\Запустить Dark Sun (DOSBox).bat"
@@ -167,5 +172,11 @@ begin
     ForceDirectories(ExpandConstant('{app}\icons'));
     FileCopy(ExpandConstant('{tmp}\DarkSunRU\DarkSunRU.ico'),
              ExpandConstant('{app}\icons\DarkSunRU.ico'), False);
+    FileCopy(ExpandConstant('{tmp}\DarkSunRU\DarkSunYuanTi.ico'),
+             ExpandConstant('{app}\icons\DarkSunYuanTi.ico'), False);
+    FileCopy(ExpandConstant('{tmp}\DarkSunRU\DarkSunAdLib.ico'),
+             ExpandConstant('{app}\icons\DarkSunAdLib.ico'), False);
+    FileCopy(ExpandConstant('{tmp}\DarkSunRU\DarkSunSoundFont.ico'),
+             ExpandConstant('{app}\icons\DarkSunSoundFont.ico'), False);
   end;
 end;

@@ -173,6 +173,88 @@ public partial class OptionsWindow : RetroScreen
         control.MouseExited += () => _status.Text = Locale.Tr(_said);
     }
 
+    /// <summary>The languages to choose from, then the question whether to restart now.</summary>
+    private void ChooseLanguage()
+    {
+        var menu = new PopupMenu
+        {
+            Title = Locale.Plain("Language"),
+            HideOnItemSelection = true,
+        };
+        List<string> ids = [];
+        foreach (LocalizationModule module in Localizations.All.Where(m => Localizations.IsSelectable(m.Id)))
+        {
+            int index = menu.ItemCount;
+            menu.AddItem(module.Name, index);
+            menu.SetItemChecked(index, module.Id == Selected());
+            ids.Add(module.Id);
+        }
+        if (ids.Count == 0)
+        {
+            menu.QueueFree();
+            return;
+        }
+        menu.IdPressed += id =>
+        {
+            string chosen = ids[(int)id];
+            if (chosen != Selected())
+            {
+                AskLanguageChange(chosen);
+            }
+        };
+        menu.PopupHide += menu.QueueFree;
+        AddChild(menu);
+        menu.PopupCentered(new Vector2I(220, 0));
+    }
+
+    /// <summary>The language is saved and the game quits; the next start uses it.</summary>
+    private void AskLanguageChange(string language)
+    {
+        var dialog = new ConfirmationDialog
+        {
+            Title = Locale.Plain("Language"),
+            DialogText = Locale.Format("The game will close. {0} will be used next time.", Localizations.NameOf(language)),
+            OkButtonText = Locale.Plain("QUIT"),
+            CancelButtonText = Locale.Plain("CANCEL"),
+            Exclusive = true,
+        };
+        dialog.Confirmed += () =>
+        {
+            dialog.Hide();
+            Settings.Language = language;
+            Settings.Save();
+            SaveLanguageConfig(language);
+            GetTree().Quit();
+        };
+        dialog.Canceled += dialog.QueueFree;
+        AddChild(dialog);
+        dialog.PopupCentered();
+    }
+
+    /// <summary>
+    /// The next start reads this file to choose <c>GAME</c> or <c>GAME-EN</c>;
+    /// only an installed bundle (both folders beside the engine) has it.
+    /// </summary>
+    private void SaveLanguageConfig(string language)
+    {
+        string? current = Session.Install?.Directory;
+        string? parent = current is null ? null : Path.GetDirectoryName(current);
+        if (parent is null
+            || !Directory.Exists(Path.Combine(parent, "GAME"))
+            || !Directory.Exists(Path.Combine(parent, "GAME-EN")))
+        {
+            return;
+        }
+        try
+        {
+            File.WriteAllText(Path.Combine(parent, "language.cfg"), $"language={language}\n");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            GD.PushWarning($"language.cfg: {e.Message}");
+        }
+    }
+
     // -- the options ------------------------------------------------------------------------
 
     private static string OnOff(bool on) => on ? "ON" : "OFF";
@@ -185,14 +267,17 @@ public partial class OptionsWindow : RetroScreen
 
     private static readonly string[] DeviceNames = ["AUTO", "SOUNDFONT", "ADLIB", "OPL3"];
 
-    private static List<Row> GameRows()
+    /// <summary>The language running now (options restart the game to change it).</summary>
+    private static string Selected() => Locale.Language;
+
+    private List<Row> GameRows()
     {
         string[] rings = ["NONE", "CHOSEN", "ALL"], effects = ["ORIGINAL", "UPDATED", "MODERN"], lightings = ["OFF", "PIXEL", "SMOOTH"];
         return
         [
-            new("Language", () => Localizations.NameOf(string.IsNullOrEmpty(Settings.Language) ? Locale.Language : Settings.Language),
-                step => { Settings.Language = Localizations.Next(string.IsNullOrEmpty(Settings.Language) ? Locale.Language : Settings.Language, step); Settings.Save(); },
-                "The engine's own text; a new language shows after a restart"),
+            new("Language", () => Localizations.NameOf(Selected()),
+                step => ChooseLanguage(),
+                "The game's text and data; a new language is used next time"),
             Volume("Music volume", () => Settings.MusicVolume, v => Settings.MusicVolume = v, "Click: louder; right-click: softer"),
             new("Music device", () => DeviceNames[Array.IndexOf(Settings.MusicDevices, Settings.MusicDevice)],
                 step => { Settings.MusicDevice = Settings.MusicDevices[(Array.IndexOf(Settings.MusicDevices, Settings.MusicDevice) + step + DeviceNames.Length) % DeviceNames.Length]; Settings.Apply(); },

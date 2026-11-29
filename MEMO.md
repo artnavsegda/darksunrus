@@ -17,12 +17,14 @@
   Исправлено в исходниках: `Locale.Tr` для title/choices + переводы `EDIT`,
   `EDIT NAME`, `PRE-MADE PARTY`. Сборку 1.0.1 запускать только после
   окончания сбора кандидатов.
-- **WIP 29 ноября, визуальные ресурсы.** Найден DOS-перевод STORM TEAM
-  (`/Users/artnavsegda/dos/C/dsun`). В `poc/final` добавлены 38 недостающих
-  UI-плашек `ICON` и 5 `RESOURCE` BMP; drop-in заменены `CINE` `BMP 1–3,
-  10–11, 14–20` и `BMA 9`. `BMA 8` оставлен нашим: 43 кадра против 74.
-  Патч-данные пересобраны: `RESOURCE.GFF` `e3f6ba24…`, `CINE.GFF`
-  `2939ab6a…`; установщики и релиз **не** пересобирались. Попутно исправлен
+- **WIP 29 ноября, визуальные ресурсы STORM TEAM.** Найден DOS-перевод
+  STORM TEAM (`/Users/artnavsegda/dos/C/dsun`). Гибрид собран только в
+  `darksunprivate/poc/final`: 38 недостающих UI-плашек `ICON`, 5 `RESOURCE`
+  BMP, drop-in замены `CINE` `BMP 1–3, 10–11, 14–20` и `BMA 9`; `BMA 8`
+  оставлен нашим (43 кадра против 74). В публичный патч это **не входит**:
+  patch-данные откатаны к 1.0 (`RESOURCE.GFF` `ba716c0c…`, `CINE.GFF`
+  `93dc608c…`), потому что ассеты STORM TEAM не распространяем до
+  согласования. Установщики и релиз не пересобирались. Попутно исправлен
   баг `GffFile.replace_resource` (таблица обновлялась не в том буфере).
   Детали и ассеты — `darksunprivate/extract/other-ds1/`.
 - **Windows installer:** `localization/installer/windows.nsi` (NSIS). Inno
@@ -115,10 +117,13 @@
   исправление арены (`GPLDATA_final4`).
 - `DSUN.EXE`: UI, классы, статусы, Alignment, имена заклинаний, 34 пси-силы,
   пси-дисциплины, инвентарь, сохранения, настройки.
-- `RESOURCE.GFF`: пулы имён, `FONT 100`, иконки главного меню `ICON 2048–2051`,
-  плюс 38 недостающих UI-плашек и 5 BMP из перевода STORM TEAM (WIP).
-- `CINE.GFF`: `BMP 1–3` (титул), `BMP 10–11, 14–20` (пророчество и титры) и
-  `BMA 9` — drop-in из STORM TEAM; `BMA 8` — наш 74-кадровый вариант.
+- `RESOURCE.GFF`: пулы имён, `FONT 100`, иконки главного меню `ICON 2048–2051`.
+  Гибрид с 38 плашками и 5 BMP STORM TEAM — только в приватном `poc/final`,
+  в публичный патч не входит.
+- `CINE.GFF`: публичный патч — наши `BMP 1–3` (титул), `BMP 10–11, 14–20`
+  (пророчество и титры), `BMA 8/9`. Гибрид с drop-in `BMP 1–3, 10–11,
+  14–20`, `BMA 9` STORM TEAM — только в приватном `poc/final`; `BMA 8`
+  там остаётся нашим 74-кадровым.
 - `SEGOBJEX.GFF`: шаблоны быстрого отряда.
 - Патч-пакет: `SDF1` + правки EXE, проверка хешей, `--unapply`/`--verify`.
 - Установщик CLI/GUI, ярлыки DOSBox/yuan-ti, очистка quarantine на macOS.

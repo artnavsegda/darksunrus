@@ -207,6 +207,24 @@ public partial class OptionsWindow : RetroScreen
         menu.PopupCentered(new Vector2I(220, 0));
     }
 
+    /// <summary>The active corpus label, or "Original".</summary>
+    private static string CorpusLabel() =>
+        Localizations.ActiveCorpus is { } corpus ? corpus.Label : Locale.Plain("Original");
+
+    /// <summary>Step through "Original" and the installed corpora; saved for the next launch.</summary>
+    private static void CycleCorpus(int step)
+    {
+        List<string> ids = ["", .. Localizations.CorpusModules.Select(m => m.Id)];
+        if (ids.Count <= 1)
+        {
+            return;
+        }
+        string current = Localizations.ActiveCorpus?.Id ?? "";
+        int at = ids.FindIndex(id => string.Equals(id, current, StringComparison.OrdinalIgnoreCase));
+        at = (Math.Max(0, at) + step + ids.Count) % ids.Count;
+        Settings.Corpus = ids[at];
+    }
+
     /// <summary>The language is saved and the game quits; the next start uses it.</summary>
     private void AskLanguageChange(string language)
     {
@@ -278,6 +296,9 @@ public partial class OptionsWindow : RetroScreen
             new("Language", () => Localizations.NameOf(Selected()),
                 step => ChooseLanguage(),
                 "The game's text and data; a new language is used next time"),
+            new("Text corpus", () => CorpusLabel(),
+                step => { CycleCorpus(step); Settings.Save(); },
+                "The author of the game text; a new corpus is used next launch"),
             Volume("Music volume", () => Settings.MusicVolume, v => Settings.MusicVolume = v, "Click: louder; right-click: softer"),
             new("Music device", () => DeviceNames[Array.IndexOf(Settings.MusicDevices, Settings.MusicDevice)],
                 step => { Settings.MusicDevice = Settings.MusicDevices[(Array.IndexOf(Settings.MusicDevices, Settings.MusicDevice) + step + DeviceNames.Length) % DeviceNames.Length]; Settings.Apply(); },

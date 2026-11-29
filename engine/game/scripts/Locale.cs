@@ -83,6 +83,9 @@ public static class Locale
     /// <summary>Turn game-font text (as SPIN and GPL data store it) back into readable Unicode.</summary>
     public static string Decode(string text) => Codec.Decode(text);
 
+    /// <summary>Encode Unicode text for the game font (a localization corpus supplies Unicode).</summary>
+    public static string Encode(string text) => Codec.Encode(text);
+
     /// <summary>Upper-case for the current language; encoded game-font text must not be ASCII-uppercased.</summary>
     public static string Upper(string text) => Codec.IsIdentity ? text.ToUpperInvariant() : text;
 

@@ -67,6 +67,12 @@ public sealed class GplMachine
     private int? _answer;
     private string? _text;
     private readonly int[] _frameFile = new int[MaxFrames + 1];
+
+    /// <summary>
+    /// Optional last step for literal text: a localization corpus can turn the
+    /// decoded string (Unicode for raw strings) into the engine's font codes.
+    /// </summary>
+    public Func<GplStringKind, string, string>? TextTransform { get; set; }
     private bool _skipPause;
     private int _stepFrame;
     private bool _creatureRun;
@@ -898,6 +904,10 @@ public sealed class GplMachine
                     GplStringKind.Previous => _lastString,
                     _ => s.Text,
                 };
+                if (s.Kind is GplStringKind.Raw or GplStringKind.Packed)
+                {
+                    text = TextTransform?.Invoke(s.Kind, text) ?? text;
+                }
                 _lastString = text;
                 return new Result(0, text, null);
             case GplVariable v when v.Type is GplVarType.LocalString or GplVarType.GlobalString:

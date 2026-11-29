@@ -7,18 +7,46 @@ using Godot;
 
 namespace DarkSun.Engine;
 
-/// <summary>One UI language module, as its <c>locale.json</c> describes it.</summary>
-public sealed record LocalizationModule(string Id, string Name, string Codec, bool Default);
+/// <summary>
+/// One localization module, as its <c>locale.json</c> describes it. A module
+/// with a <see cref="Corpus"/> carries a whole game-text source (another
+/// author's <c>GPLDATA.GFF</c>), not just the engine's UI strings.
+/// </summary>
+public sealed record LocalizationModule(
+    string Id,
+    string Name,
+    string Codec,
+    bool Default,
+    string Author = "",
+    string Corpus = "",
+    string Directory = "")
+{
+    public bool HasCorpus => !string.IsNullOrWhiteSpace(Corpus);
+
+    /// <summary>The module's game-text source, or "".</summary>
+    public string CorpusPath => HasCorpus && Directory.Length > 0 ? $"{Directory}/{Corpus}" : "";
+
+    /// <summary>"Name — Author" for a corpus module, else its name.</summary>
+    public string Label => Author.Length > 0 && !string.Equals(Author, Name, StringComparison.OrdinalIgnoreCase)
+        ? $"{Name} — {Author}"
+        : Name;
+}
 
 /// <summary>
-/// The language modules under <c>res://localizations/&lt;id&gt;/</c>. Each has a
-/// <c>locale.json</c> manifest and a <c>strings.json</c> table (see
-/// <c>localizations/README.md</c>); English is the fallback. A new language is a
+/// The localization modules under <c>res://localizations/&lt;id&gt;/</c> and
+/// <c>user://localizations/&lt;id&gt;/</c>. Each has a <c>locale.json</c>
+/// manifest and may have a <c>strings.json</c> table and/or a game-text
+/// corpus; English is the fallback. A new language or translation is a
 /// folder, not an engine change.
 /// </summary>
 public static class Localizations
 {
     public const string Root = "res://localizations";
+
+    /// <summary>Where locally installed modules (another author's corpus) live.</summary>
+    public const string UserRoot = "user://localizations";
+
+    public const string CorpusVariable = "DARKSUN_CORPUS";
 
     private static List<LocalizationModule>? _all;
 
@@ -45,6 +73,52 @@ public static class Localizations
     /// <summary>The name to show for a module (its own name, never translated).</summary>
     public static string NameOf(string id) => Get(id)?.Name ?? id;
 
+    /// <summary>Modules that carry a game-text corpus, by label.</summary>
+    public static IReadOnlyList<LocalizationModule> CorpusModules =>
+        [.. All.Where(m => m.HasCorpus).OrderBy(m => m.Label, StringComparer.OrdinalIgnoreCase)];
+
+    /// <summary>The chosen corpus id: <c>--corpus=</c>, <c>DARKSUN_CORPUS</c>, then the saved choice.</summary>
+    public static string CorpusId
+    {
+        get
+        {
+            string? asked = OS.GetCmdlineUserArgs()
+                    .FirstOrDefault(a => a.StartsWith("--corpus=", StringComparison.Ordinal))?
+                    ["--corpus=".Length..]
+                ?? System.Environment.GetEnvironmentVariable(CorpusVariable);
+            if (!string.IsNullOrWhiteSpace(asked) && Get(asked) is { HasCorpus: true })
+            {
+                return asked;
+            }
+            try
+            {
+                string saved = Settings.Corpus;
+                if (!string.IsNullOrWhiteSpace(saved) && Get(saved) is { HasCorpus: true })
+                {
+                    return saved;
+                }
+            }
+            catch (Exception)
+            {
+                // No settings yet: no corpus.
+            }
+            return "";
+        }
+    }
+
+    /// <summary>The module whose game text is used, or null for the install's own.</summary>
+    public static LocalizationModule? ActiveCorpus
+    {
+        get
+        {
+            string id = CorpusId;
+            return id.Length > 0 && Get(id) is { HasCorpus: true } module ? module : null;
+        }
+    }
+
+    /// <summary>The game-text file of <see cref="ActiveCorpus"/>, or null.</summary>
+    public static string? ActiveCorpusPath => ActiveCorpus?.CorpusPath;
+
     /// <summary>The next selectable module id when stepping through the list; <paramref name="current"/> may be empty (auto).</summary>
     public static string Next(string current, int step)
     {
@@ -64,35 +138,44 @@ public static class Localizations
     private static List<LocalizationModule> Scan()
     {
         var found = new List<LocalizationModule>();
-        using DirAccess? dir = DirAccess.Open(Root);
-        if (dir is null)
+        foreach (string root in new[] { Root, UserRoot })
         {
-            return found;
-        }
-        foreach (string id in dir.GetDirectories())
-        {
-            string path = $"{Root}/{id}/locale.json";
-            if (!Godot.FileAccess.FileExists(path))
+            using DirAccess? dir = DirAccess.Open(root);
+            if (dir is null)
             {
                 continue;
             }
-            try
+            foreach (string id in dir.GetDirectories())
             {
-                using var file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
-                Manifest? data = JsonSerializer.Deserialize<Manifest>(file.GetAsText());
-                if (data is null)
+                string moduleDir = $"{root}/{id}";
+                string path = $"{moduleDir}/locale.json";
+                if (!Godot.FileAccess.FileExists(path))
                 {
                     continue;
                 }
-                found.Add(new LocalizationModule(
-                    string.IsNullOrWhiteSpace(data.Id) ? id : data.Id!,
-                    string.IsNullOrWhiteSpace(data.Name) ? id : data.Name!,
-                    data.Codec ?? "auto",
-                    data.Default));
-            }
-            catch (Exception e)
-            {
-                GD.PushWarning($"Localization {path}: {e.Message}");
+                try
+                {
+                    using var file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Read);
+                    Manifest? data = JsonSerializer.Deserialize<Manifest>(file.GetAsText());
+                    if (data is null)
+                    {
+                        continue;
+                    }
+                    var module = new LocalizationModule(
+                        string.IsNullOrWhiteSpace(data.Id) ? id : data.Id!,
+                        string.IsNullOrWhiteSpace(data.Name) ? id : data.Name!,
+                        data.Codec ?? "auto",
+                        data.Default,
+                        data.Author ?? "",
+                        data.Corpus ?? "",
+                        moduleDir);
+                    found.RemoveAll(m => string.Equals(m.Id, module.Id, StringComparison.OrdinalIgnoreCase));
+                    found.Add(module);
+                }
+                catch (Exception e)
+                {
+                    GD.PushWarning($"Localization {path}: {e.Message}");
+                }
             }
         }
         return [.. found.OrderBy(m => m.Name, StringComparer.OrdinalIgnoreCase)];
@@ -111,5 +194,11 @@ public static class Localizations
 
         [JsonPropertyName("default")]
         public bool Default { get; set; }
+
+        [JsonPropertyName("author")]
+        public string? Author { get; set; }
+
+        [JsonPropertyName("corpus")]
+        public string? Corpus { get; set; }
     }
 }

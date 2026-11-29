@@ -48,6 +48,7 @@ public static class Session
                 _scripts = new GplMachine(scripts, ScriptHost, fieldTypes, BorlandRandom.FromTime(DateTimeOffset.Now))
                 {
                     Breakpoints = Breakpoints,
+                    TextTransform = (kind, text) => kind == GplStringKind.Raw ? Locale.Encode(text) : text,
                 };
             }
             return _scripts;
@@ -627,11 +628,24 @@ public static class Session
         {
             throw new InvalidOperationException("no game install selected");
         }
-        if (!Files.TryGetValue(name, out GffFile? file))
+        // A localization module may supply its own GPLDATA.GFF (another author's
+        // text and scripts); the rest of the game still comes from the install.
+        string? corpus = string.Equals(name, "GPLDATA.GFF", StringComparison.OrdinalIgnoreCase)
+            ? Localizations.ActiveCorpusPath
+            : null;
+        string key = corpus is null ? name : $"{name}@{corpus}";
+        if (!Files.TryGetValue(key, out GffFile? file))
         {
-            string path = Install.FindFile(name) ?? throw new FileNotFoundException($"{name} not found in {Install.Directory}");
-            file = Mods.Apply(GffFile.Open(path), name);
-            Files[name] = file;
+            if (corpus is not null)
+            {
+                file = Mods.Apply(GffFile.FromBytes(Godot.FileAccess.GetFileAsBytes(corpus)), name);
+            }
+            else
+            {
+                string path = Install.FindFile(name) ?? throw new FileNotFoundException($"{name} not found in {Install.Directory}");
+                file = Mods.Apply(GffFile.Open(path), name);
+            }
+            Files[key] = file;
         }
         return file;
     }

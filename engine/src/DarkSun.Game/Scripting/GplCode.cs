@@ -1,3 +1,5 @@
+using DarkSun.Data.Text;
+
 namespace DarkSun.Game.Scripting;
 
 /// <summary>Variable kinds, as encoded in GPL operands (<c>dsun-exe-reference.md</c> §2).</summary>
@@ -50,7 +52,9 @@ public sealed record GplVariable(GplVarType Type, int Index) : GplOperand;
 /// <summary>A string; <see cref="Codes"/> are the character codes as stored.</summary>
 public sealed record GplString(GplStringKind Kind, byte[] Codes) : GplOperand
 {
-    public string Text => new([.. Codes.Select(c => (char)c)]);
+    public string Text => Kind == GplStringKind.Raw
+        ? CodePage866.Decode(Codes)
+        : new([.. Codes.Select(c => (char)c)]);
 }
 
 /// <summary>An object's field: word id (top bit: a special object), then field bytes.</summary>

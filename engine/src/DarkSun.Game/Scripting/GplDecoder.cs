@@ -464,7 +464,8 @@ public sealed class GplDecoder
                 var codes = new List<byte>();
                 while (codes.Count < MaxStringLength)
                 {
-                    byte c = (byte)(Byte() << 2); // gpl_map_raw_char, 043D:396B
+                    byte b = Byte();
+                    byte c = (byte)((b << 2) | (b >> 6)); // gpl_map_raw_char, 043D:396B: rotate left 2
                     if (c == StringEndChar)
                     {
                         break;

@@ -13,6 +13,12 @@
 | `GFF_CAT` | собранный `gff-cat` |
 | `DARKSUN_DISASM` | каталог с `GPL-*.json` / `MAS-*.json` |
 
+## Локализация движка
+
+- `install_corpus.py` — устанавливает чужой `GPLDATA.GFF` как модуль
+  локализации yuan-ti в `user://localizations/<id>/` (автор, название,
+  выбор в Options › Text corpus). Сам корпус в репозиторий не попадает.
+
 ## Сборка и патчи
 
 - `build_gff.py` — собирает `GPLDATA.GFF` из worksheet: кодирует русский,

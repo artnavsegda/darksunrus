@@ -245,6 +245,13 @@ public static class Settings
         set => Set("ui", "language", value);
     }
 
+    /// <summary>A localization module whose game-text corpus is used (<c>[ui] corpus</c>); empty is the install's own.</summary>
+    public static string Corpus
+    {
+        get => Get("ui", "corpus", "");
+        set => Set("ui", "corpus", value);
+    }
+
     public static bool SkipIntro
     {
         get => Get("game", "skip_intro", false);

@@ -61,6 +61,49 @@ Keys are the English source text, values are the translation:
    choice takes effect on the next launch.
 3. The module with `"default": true`.
 
+## Another author's game text (corpus modules)
+
+A module can carry a whole game-text source instead of only UI strings. This
+is how a translation made for the original DOS executable can run on this
+engine without shipping its files:
+
+```
+<user localizations>/translation/   (not res://: the player supplies it)
+  locale.json
+  GPLDATA.GFF
+```
+
+```json
+{
+  "id": "translation",
+  "name": "Example translation",
+  "author": "Translator",
+  "codec": "auto",
+  "corpus": "GPLDATA.GFF"
+}
+```
+
+The engine opens the module's `GPLDATA.GFF` for the GPL/MAS scripts (dialogue,
+menus and the script logic); `RESOURCE.GFF`, maps, sounds and the rest still
+come from the install and mods. Raw GPL strings (kind 2, CP866 rotated left by
+2) are decoded and re-encoded for the active font, so the corpus works with or
+without the original author's font/artwork.
+
+Install and choose one with:
+
+```bash
+python3 localization/tools/install_corpus.py \
+    --gff /path/to/GPLDATA.GFF --id translation \
+    --name "Example translation" --author "Translator"
+```
+
+Then restart, open Options and pick it under **Text corpus**. The corpus is
+user-supplied: this repository contains only the loader and the installer.
+Keep the author field: it is shown in Options and is the credit.
+
+`DARKSUN_CORPUS=translation` or `--corpus=translation` selects one without the
+menu; `[ui] corpus` in `user://settings.cfg` saves the choice.
+
 ## Adding a language
 
 ```bash

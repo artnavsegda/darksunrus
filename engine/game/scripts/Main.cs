@@ -347,6 +347,11 @@ public partial class Main : Control
 		}
 		else if (install is not null)
 		{
+			// Development: --acf=N plays a single ACF script (for screenshots of one scene).
+			if (args.FirstOrDefault(a => a.StartsWith("--acf=")) is { } acf && int.TryParse(acf["--acf=".Length..], out int acfNumber))
+			{
+				IntroView.Scripts = [acfNumber];
+			}
 			// Development: --cinematic=N plays cinematic N (1 the arrival, 100 the ending) instead of the intro.
 			if (args.FirstOrDefault(a => a.StartsWith("--cinematic=")) is { } cinematic && int.TryParse(cinematic["--cinematic=".Length..], out int n)
 				&& DarkSun.Game.Cinematics.CinematicPlayer.Cinematics.ContainsKey(n))

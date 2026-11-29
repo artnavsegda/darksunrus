@@ -19,6 +19,9 @@ public partial class IntroView : RetroScreen
     /// <summary>Which cinematic to play next time the scene opens (see <see cref="CinematicPlayer.Cinematics"/>).</summary>
     public static int Cinematic { get; set; }
 
+    /// <summary>Development: individual <c>ACF</c> scripts to play instead of a whole cinematic (<c>--acf=N</c>).</summary>
+    public static int[]? Scripts { get; set; }
+
     /// <summary>Where to go when it ends.</summary>
     public static string NextScene { get; set; } = MainMenu.ScenePath;
 
@@ -64,7 +67,15 @@ public partial class IntroView : RetroScreen
                 Music.Instance?.FadeOut(seconds);
             }
         };
-        _player.PlayCinematic(Overlay ?? Cinematic);
+        if (Scripts is { } scripts)
+        {
+            Scripts = null;
+            _player.Play(scripts);
+        }
+        else
+        {
+            _player.PlayCinematic(Overlay ?? Cinematic);
+        }
 
         if (OS.GetCmdlineUserArgs().Contains("--check-intro"))
         {

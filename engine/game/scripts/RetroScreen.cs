@@ -1,3 +1,4 @@
+using System.Globalization;
 using Godot;
 
 namespace DarkSun.Engine;
@@ -28,11 +29,16 @@ public partial class RetroScreen : Control
     public override void _Ready()
     {
         Fit();
-        if (GetTree().CurrentScene == this && OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--screenshot=")) is { } shot)
+        string[] args = OS.GetCmdlineUserArgs();
+        if (GetTree().CurrentScene == this && args.FirstOrDefault(a => a.StartsWith("--screenshot=")) is { } shot)
         {
             // Development: the screen as a PNG after a second (as the map's --screenshot), then quit.
+            // --screenshot-after=N waits N seconds, for a later frame of an intro or menu.
             // Only a screen that is the scene: one over the map (the game menu, the combat log) leaves it to the map's.
-            GetTree().CreateTimer(1).Timeout += () =>
+            double after = args.FirstOrDefault(a => a.StartsWith("--screenshot-after=")) is { } at
+                && double.TryParse(at["--screenshot-after=".Length..], NumberStyles.Float, CultureInfo.InvariantCulture, out double seconds)
+                ? seconds : 1;
+            GetTree().CreateTimer(after).Timeout += () =>
             {
                 GetViewport().GetTexture().GetImage().SavePng(shot["--screenshot=".Length..]);
                 GetTree().Quit();

@@ -1,0 +1,3 @@
+0.99
+First public build of the Russian translation.
+Dark Sun: Shattered Lands (SSI, 1993).

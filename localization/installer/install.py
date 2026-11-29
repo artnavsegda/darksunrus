@@ -85,6 +85,10 @@ def copy_dosbox(dst):
         return False
     dst.mkdir(parents=True, exist_ok=True)
     shutil.copytree(DOSBOX, dst, dirs_exist_ok=True)
+    if sys.platform == 'darwin':
+        for app in dst.glob('*.app'):
+            subprocess.run(['xattr', '-cr', str(app)], check=False)
+            subprocess.run(['codesign', '--force', '--deep', '--sign', '-', str(app)], check=False)
     return True
 
 
@@ -127,7 +131,9 @@ def write_launchers(out, dosbox=True, yuant=True):
         p.write_text('''#!/bin/zsh
 cd "$(dirname "$0")"
 GAME="$PWD/GAME"
-if [ -x "$PWD/DOSBOX/dosbox-x" ]; then
+if [ -x "$PWD/DOSBOX/DOSBox Staging.app/Contents/MacOS/dosbox" ]; then
+  exec "$PWD/DOSBOX/DOSBox Staging.app/Contents/MacOS/dosbox" -conf "$PWD/DOSBOX/dosbox-staging.conf" -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+elif [ -x "$PWD/DOSBOX/dosbox-x" ]; then
   exec "$PWD/DOSBOX/dosbox-x" -conf "$PWD/DOSBOX/dosbox-x.conf" -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
 elif [ -x "/Applications/dosbox-x.app/Contents/MacOS/dosbox-x" ]; then
   exec "/Applications/dosbox-x.app/Contents/MacOS/dosbox-x" -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
@@ -146,6 +152,10 @@ fi
         p.write_text('''@echo off
 cd /d "%~dp0"
 set GAME=%CD%\\GAME
+if exist "%~dp0DOSBOX\\dosbox.exe" (
+  start "" "%~dp0DOSBOX\\dosbox.exe" -conf "%~dp0DOSBOX\\dosbox-staging.conf" -c "mount d \\"%GAME%\\"" -c "d:" -c "darksun.bat"
+  exit /b
+)
 if exist "%~dp0DOSBOX\\dosbox-x.exe" (
   start "" "%~dp0DOSBOX\\dosbox-x.exe" -conf "%~dp0DOSBOX\\dosbox-x.conf" -c "mount d \\"%GAME%\\"" -c "d:" -c "darksun.bat"
   exit /b
@@ -160,8 +170,12 @@ pause
         p.write_text('''#!/bin/sh
 cd "$(dirname "$0")"
 GAME="$PWD/GAME"
-if [ -x "$PWD/DOSBOX/dosbox-x" ]; then
+if [ -x "$PWD/DOSBOX/dosbox" ]; then
+  exec "$PWD/DOSBOX/dosbox" -conf "$PWD/DOSBOX/dosbox-staging.conf" -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+elif [ -x "$PWD/DOSBOX/dosbox-x" ]; then
   exec "$PWD/DOSBOX/dosbox-x" -conf "$PWD/DOSBOX/dosbox-x.conf" -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
+elif command -v dosbox-staging >/dev/null 2>&1; then
+  exec dosbox-staging -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
 elif command -v dosbox-x >/dev/null 2>&1; then
   exec dosbox-x -c "mount d \\"$GAME\\"" -c "d:" -c "darksun.bat"
 elif command -v dosbox >/dev/null 2>&1; then

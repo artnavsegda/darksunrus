@@ -1,38 +1,39 @@
-# Bundled DOSBox (optional)
+# Bundled DOSBox
 
-An installer package may carry a `DOSBOX/` folder next to `install.py`. The
-installer copies it to the destination and the DOSBox launcher uses it before
-any system-wide DOSBox.
+Each installer carries its platform's **DOSBox Staging 0.83.1**, so a player
+does not need a system DOSBox. `install.py` copies `DOSBOX/` to the
+destination; the launcher runs it before any system-wide install.
 
-The Windows "with DOSBox" bundle uses **DOSBox-X 2026.10.01**, the official
-Windows x64 portable SDL2 build:
+| platform | folder | binary |
+|---|---|---|
+| Windows x64 | `DOSBOX/` | `dosbox.exe` |
+| Linux x86_64 | `DOSBOX/` | `dosbox` |
+| macOS universal | `DOSBOX/DOSBox Staging.app` | `Contents/MacOS/dosbox` |
 
-- source: <https://github.com/joncampbell123/dosbox-x/tree/dosbox-x-v2026.10.01>
-- license: GNU GPL v2, see the copy of `COPYING` in the folder;
-- original portable zip SHA-256:
-  `3c50915e63aefe35777d65ebb4391a06b4a2c2342e4c75cbee6bbda4c6916e33`.
+Source: <https://github.com/dosbox-staging/dosbox-staging/tree/v0.83.1>.
+License: GNU GPL v2, with `LICENSE`/`LICENSE.txt` and `doc/licenses/` kept in
+the folder. The official assets used:
 
-The folder keeps only what the game needs: `dosbox-x.exe`, `inpoutx64.dll`,
-`COPYING`, `README.txt`, `SOURCE.txt` and a small `dosbox-x.conf`
-(Sound Blaster Pro II, port 220, IRQ 5, DMA 1). The launcher mounts `GAME/` as
-`D:` and runs `DARKSUN.BAT`.
+| asset | SHA-256 |
+|---|---|
+| `dosbox-staging-windows-x64-v0.83.1.zip` | `22026101687c74f6d7b5443a114a3236f419d3651b20d09aec973031e8a1aec0` |
+| `dosbox-staging-linux-x86_64-v0.83.1.tar.xz` | `3c7c925e28a5c88ae9f9f1a315ad07d91176b135fbe5f6f240eeee148ed176b0` |
+| `dosbox-staging-macOS-v0.83.1.dmg` | `a016f04c25b0c27cc3dfa4165cd7242feb36d647fc9b3e4990ca83257d1012ad` |
 
-## Why it is a separate zip
+`SOURCE.txt` in each folder records the version, source URL and hashes.
+`dosbox-staging.conf` sets windowed 1024×768, Sound Blaster Pro II at port
+220, IRQ 5, DMA 1, 44.1 kHz. The launcher mounts `GAME/` as `D:` and runs
+`DARKSUN.BAT`.
 
-The plain installer stays ~75 MB and does not redistribute a third-party
-binary. The full Windows zip is ~85 MB and is the turnkey option for testing
-on a clean Windows machine. macOS is not bundled: a downloaded DOSBox-X `.app`
-inherits quarantine and its own signature, and the engine already needs an
-ad-hoc signature pass; users there install DOSBox-X themselves (the launcher
-checks `/Applications/dosbox-x.app`). Linux users install `dosbox-x` or
-`dosbox` from their distribution.
+## macOS
 
-To rebuild the full bundle, drop the extracted portable build into
-`DOSBOX/` and keep `SOURCE.txt` with the version and hash.
+The app is copied into `DOSBOX/` and the installer clears quarantine and
+applies an ad-hoc signature (`xattr -cr`, `codesign --force --deep --sign -`),
+as it already does for the engine. On another Mac the first launch may still
+need right-click > Open.
 
 ## GPL
 
-DOSBox-X is GPLv2. A redistributed binary must be accompanied by the license
-and access to the corresponding source; `SOURCE.txt` points at the exact tag
-and the zip carries `COPYING`. If the bundle is published, keep that notice
-and the source link with it.
+DOSBox Staging is GPLv2. Redistributing the binary requires the license and
+access to the corresponding source; the bundle keeps both the license files
+and the exact source tag. Keep `SOURCE.txt` with any copy of the bundle.

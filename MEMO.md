@@ -455,16 +455,15 @@ IRQ 7 конфликтует с LPT и оставляет цифровые эф�
 
 ```
 ~/Downloads/DarkSun_RU_translation/ship/dist/
-  darksun-ru-installer-macos.zip          130 МБ
-  darksun-ru-installer-windows.zip         75 МБ
-  darksun-ru-installer-linux.zip           66 МБ
-  darksun-ru-installer-windows-dosbox.zip  85 МБ  (DOSBox-X 2026.10.01)
+  darksun-ru-installer-macos-0.99.zip     168 МБ
+  darksun-ru-installer-windows-0.99.zip   111 МБ
+  darksun-ru-installer-linux-0.99.zip     100 МБ
 ```
 
-В архивах нет игровых файлов. Полный Windows-архив несёт настроенный
-DOSBox-X (SB Pro II, порт 220, IRQ 5, DMA 1); лицензия и версия —
-`localization/installer/DOSBOX.md`. Инструкция по упаковке —
-`localization/installer/README.md`.
+В архивах нет игровых файлов. Каждый несёт DOSBox Staging 0.83.1 под свою
+платформу (SB Pro II, порт 220, IRQ 5, DMA 1); лицензия и версия —
+`localization/installer/DOSBOX.md`, версия сборки — `localization/installer/VERSION.txt`.
+Инструкция по упаковке — `localization/installer/README.md`.
 
 ## 12. yuan-ti
 

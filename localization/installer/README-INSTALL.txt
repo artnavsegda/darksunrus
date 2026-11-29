@@ -1,4 +1,4 @@
-Dark Sun: Shattered Lands — русский установщик
+Dark Sun: Shattered Lands — русский установщик 0.99
 
 Нужна ваша английская retail/GOG-версия 1.10 (папка с DSUN.EXE, GPLDATA.GFF,
 RESOURCE.GFF, CINE.GFF, SEGOBJEX.GFF). Игра в комплект не входит.
@@ -18,5 +18,5 @@ RESOURCE.GFF, CINE.GFF, SEGOBJEX.GFF). Игра в комплект не вхо�
 
 Звук в DOSBox: Sound Blaster Pro II, порт 220, IRQ 5, DMA 1.
 
-В полной Windows-сборке рядом лежит папка DOSBOX/ — установщик скопирует её,
-и ярлык запустит вложенный DOSBox-X без отдельной установки.
+Рядом лежит папка DOSBOX/ (DOSBox Staging) — установщик скопирует её, и
+ярлык запустит вложенный DOSBox без отдельной установки.

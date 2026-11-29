@@ -42,10 +42,12 @@ GUI требует Tkinter. На macOS в Python 3.15 из Homebrew его не�
    cd dist && zip -qr darksun-ru-installer-macos.zip darksun-ru-installer-macos
    ```
 
-Готовые архивы: macOS 130 МБ, Windows 75 МБ, Linux 66 МБ. В них нет игровых
-файлов — только движок, патч и установщик. Отдельный
-`darksun-ru-installer-windows-dosbox.zip` (~85 МБ) добавляет настроенный
-DOSBox-X; см. [`DOSBOX.md`](DOSBOX.md).
+Каждый архив несёт свой **DOSBox Staging 0.83.1**, поэтому отдельная
+установка DOSBox не нужна; см. [`DOSBOX.md`](DOSBOX.md). В архивах нет
+игровых файлов — только движок, патч, установщик и DOSBox.
+
+Версия: **0.99** (`VERSION.txt`). Размеры: macOS 168 МБ, Windows 111 МБ,
+Linux 100 МБ.
 
 ## macOS
 
@@ -58,6 +60,6 @@ DOSBox-X; см. [`DOSBOX.md`](DOSBOX.md).
 Ярлыки монтируют `GAME/` как `D:`: DOSBox-X по умолчанию занимает `C:` под
 `~/dos/C`. Звук: Sound Blaster Pro II, порт 220, IRQ 5, DMA 1.
 
-Если рядом с `install.py` лежит папка `DOSBOX/`, установщик копирует её и
-ярлык запускает вложенный DOSBox-X, не требуя системного. Такой вариант —
-отдельный Windows-zip; лицензия и версия описаны в [`DOSBOX.md`](DOSBOX.md).
+Установщик копирует папку `DOSBOX/` рядом с собой; ярлык запускает
+вложенный DOSBox Staging, не требуя системного. Лицензия и версия описаны в
+[`DOSBOX.md`](DOSBOX.md).

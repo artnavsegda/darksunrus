@@ -354,8 +354,14 @@ class GffFile:
             new_offset = len(self._data)
             new_data = bytearray(self._data) + bytearray(new_size)
 
-        table.set_offset(idx, new_offset)
-        table.set_size(idx, new_size)
+        # The table writes go into self._data, while new_data is a copy.
+        # Rebuild the table on the copy so the returned bytes stay consistent.
+        probe = GffFile.create(bytes(new_data))
+        probe_table = probe._tables[tag]
+        probe_index = probe_table.get_index_for_resource_number(resource_number)
+        probe_table.set_offset(probe_index, new_offset)
+        probe_table.set_size(probe_index, new_size)
+        new_data = bytearray(probe._data)
 
         new_data[new_offset:new_offset + new_size] = replacement
         return bytes(new_data)

@@ -10,12 +10,12 @@
     },
     "RESOURCE.GFF": {
       "sha256": "85d0afe53d40f6f1fa0285041531aeee153f170088826a87d1d3b976b5716179",
-      "patched_sha256": "ba716c0c75c616efd797b1e6fe12980161369e37638e30666ded193103c305a9",
+      "patched_sha256": "e3f6ba2430f6b3f21505d89fc8534db8cc9290c1712deb9ef46465432f7b4893",
       "patch": "RESOURCE.GFF.sdf"
     },
     "CINE.GFF": {
       "sha256": "353162f7ca6ff390300243eb8efbc04f72302c7b0765a28b3b704627464a9c97",
-      "patched_sha256": "93dc608c8acfe9a06c8b580c1f6b0a26146b38f8cd501a07cad0054855fe1bc4",
+      "patched_sha256": "2939ab6a3c66c127e6421667ad2b876bce1cb06f51cfe32bd2f39ff06721fc8e",
       "patch": "CINE.GFF.sdf"
     },
     "SEGOBJEX.GFF": {
